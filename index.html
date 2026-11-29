@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Настройки питания · MealSmart</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="layout brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      MealSmart
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="page-heading">
+      <h1>Настройки питания</h1>
+      <p>Отметьте продукты по вкусу и задайте параметры на неделю.</p>
+    </div>
+
+    <div class="settings">
+      <section class="card preferences" id="preferences" aria-labelledby="preferences-heading">
+        <h2 id="preferences-heading">Предпочтения</h2>
+
+        <fieldset aria-describedby="preference-help">
+          <legend>Любимые продукты</legend>
+          <div class="product-list" id="favorites"></div>
+        </fieldset>
+
+        <fieldset class="exclusions" aria-describedby="preference-help">
+          <legend>Исключаемые продукты</legend>
+          <div class="product-list" id="exclusions"></div>
+        </fieldset>
+
+        <p class="help" id="preference-help">Если продукт отмечен в обоих списках, действует исключение.</p>
+      </section>
+
+      <section class="card" aria-labelledby="week-heading">
+        <h2 id="week-heading">Настройки недели</h2>
+
+        <div class="week-fields">
+          <div class="field">
+            <label for="mode">Режим питания</label>
+            <div class="select-field">
+              <select id="mode" autocomplete="off">
+                <option value="balanced">Сбалансированное</option>
+                <option value="healthy">Больше ПП</option>
+                <option value="economical">Экономное</option>
+                <option value="quick">Быстрое</option>
+                <option value="meatless">Без мяса и рыбы</option>
+                <option value="unrestricted">Без ограничений</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="people">Число человек</label>
+            <input id="people" type="number" min="1" step="1" value="1" required
+                   autocomplete="off" aria-describedby="people-error">
+            <p class="field-error" id="people-error" hidden>Введите целое число больше нуля.</p>
+          </div>
+
+          <div class="field">
+            <label for="budget">Бюджет на неделю, ₸</label>
+            <input id="budget" type="number" min="0" step="any" placeholder="Без ограничения"
+                   autocomplete="off" aria-describedby="limits-help budget-error">
+            <p class="field-error" id="budget-error" hidden>Введите сумму от 0 ₸.</p>
+          </div>
+
+          <div class="field">
+            <label for="max-time">Максимальное время на блюдо, мин</label>
+            <input id="max-time" type="number" min="0" step="1" placeholder="Без ограничения"
+                   autocomplete="off" aria-describedby="limits-help max-time-error">
+            <p class="field-error" id="max-time-error" hidden>Введите целое число минут от нуля.</p>
+          </div>
+        </div>
+
+        <p class="help" id="limits-help">Оставьте бюджет или время пустыми, чтобы снять соответствующее ограничение.</p>
+      </section>
+    </div>
+
+    <p class="save-note" id="save-note">Изменения сохраняются автоматически в этом браузере.</p>
+    <p class="save-note field-error" id="storage-error" role="alert" hidden>
+      Браузер не смог сохранить или восстановить настройки.
+    </p>
+  </main>
+</body>
+</html>
