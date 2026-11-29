@@ -10,6 +10,7 @@
   <script src="menu.js" defer></script>
   <script src="script.js" defer></script>
   <script src="shopping.js" defer></script>
+  <script src="price-editor.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -19,6 +20,7 @@
       <nav class="site-nav" aria-label="Разделы">
         <a class="section-link" href="#weekly-menu">Меню</a>
         <a class="section-link" href="#shopping">Покупки</a>
+        <a class="section-link" href="#prices">Цены</a>
         <a class="section-link" href="#catalog">Рецепты</a>
       </nav>
     </div>
@@ -175,6 +177,39 @@
       </div>
     </section>
 
+    <section class="card workspace-section" id="prices" aria-labelledby="prices-heading">
+      <header class="workspace-heading">
+        <h2 id="prices-heading">Каталог цен</h2>
+        <button class="button button--primary" id="add-price-offer" type="button">Добавить предложение</button>
+      </header>
+      <p class="help" id="price-catalog-label"></p>
+      <div class="entry-form price-filters">
+        <div class="field">
+          <label for="price-city">Город</label>
+          <div class="select-field">
+            <select id="price-city" autocomplete="off"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="price-product">Продукт</label>
+          <div class="select-field">
+            <select id="price-product" autocomplete="off"></select>
+          </div>
+        </div>
+      </div>
+      <p class="help" id="price-offers-empty" hidden>Для этого продукта здесь пока нет предложений.</p>
+      <ul class="entry-list" id="price-offers"></ul>
+      <p class="help" id="price-catalog-status" role="status" hidden></p>
+      <div class="price-catalog-links">
+        <p>Проверьте город, цены и наличие на сайте магазина.</p>
+        <nav class="actions" aria-label="Официальные каталоги магазинов">
+          <a class="section-link" href="https://magnum.kz/catalog?city=astana" target="_blank" rel="noopener noreferrer">Magnum</a>
+          <a class="section-link" href="https://anvar.kz/stock/product/super-tsena/" target="_blank" rel="noopener noreferrer">Анвар</a>
+          <a class="section-link" href="https://arbuz.kz/catalog/" target="_blank" rel="noopener noreferrer">Arbuz</a>
+        </nav>
+      </div>
+    </section>
+
     <section class="card workspace-section" id="pantry-recipes" aria-labelledby="pantry-recipes-heading">
       <h2 id="pantry-recipes-heading">Что можно приготовить</h2>
       <p class="help" id="pantry-recipes-empty" role="status" hidden>Пока нет блюд, для которых хватает запасов.</p>
@@ -266,6 +301,60 @@
       </div>
     </form>
   </dialog>
+
+  <dialog class="price-editor" id="price-editor" aria-labelledby="price-editor-heading"
+          aria-describedby="price-editor-product">
+    <form id="price-editor-form" autocomplete="off" novalidate>
+      <h2 id="price-editor-heading"></h2>
+      <p id="price-editor-product"></p>
+      <div class="field">
+        <label for="offer-store">Магазин</label>
+        <div class="select-field">
+          <select id="offer-store" required></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="offer-city">Город (необязательно)</label>
+        <input id="offer-city" type="text" list="offer-cities">
+        <datalist id="offer-cities"></datalist>
+      </div>
+      <div class="field">
+        <label for="offer-package" id="offer-package-label">Размер упаковки</label>
+        <input id="offer-package" type="number" min="0" step="any" required aria-describedby="offer-error">
+      </div>
+      <div class="field">
+        <label for="offer-price">Цена за упаковку, ₸</label>
+        <input id="offer-price" type="number" min="0" step="any" required aria-describedby="offer-error">
+      </div>
+      <div class="field">
+        <label for="offer-date">Дата обновления (необязательно)</label>
+        <input id="offer-date" type="date">
+      </div>
+      <div class="field">
+        <label for="offer-source">Источник цены (необязательно)</label>
+        <input id="offer-source" type="text">
+      </div>
+      <p class="field-error" id="offer-error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="button button--primary" type="submit">Сохранить</button>
+        <button class="button" id="offer-cancel" type="button">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="price-offer-template">
+    <li class="entry-row">
+      <div class="entry-details">
+        <strong class="entry-name"></strong>
+        <p class="entry-amount"></p>
+        <p class="entry-amount price-offer-details" hidden></p>
+      </div>
+      <div class="actions">
+        <button class="button entry-edit" type="button">Изменить</button>
+        <button class="button entry-remove" type="button">Удалить</button>
+      </div>
+    </li>
+  </template>
 
   <template id="pantry-row-template">
     <li class="entry-row">

@@ -41,3 +41,25 @@ const budgetPriceCatalog = {
     water: { packageSize: 1500, priceKzt: 250 },
   },
 };
+
+const demoPriceCity = "Астана";
+const priceStores = [
+  { id: "magnum", name: "Magnum", demoFactors: [1, 1, 1] },
+  { id: "small", name: "SMALL", demoFactors: [0.9, 1.05, 1.1] },
+  { id: "anvar", name: "Анвар", demoFactors: [1.05, 0.9, 0.95] },
+  { id: "arbuz", name: "Arbuz", demoFactors: [1.15, 1.1, 0.9] },
+];
+
+const demoPriceOffers = products.flatMap((product, index) => {
+  const { packageSize, priceKzt } = budgetPriceCatalog.packages[product.id];
+  return priceStores.map(({ id, demoFactors }) => ({
+    productId: product.id,
+    storeId: id,
+    city: demoPriceCity,
+    unit: product.unit,
+    packageSize,
+    priceKzt: Math.round(priceKzt * demoFactors[index % demoFactors.length]),
+    updatedOn: "",
+    source: "Демонстрационные данные",
+  }));
+});

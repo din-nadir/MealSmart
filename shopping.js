@@ -157,14 +157,27 @@ function isPurchaseQuantity(quantity) {
   return Number.isFinite(quantity) && quantity > 0;
 }
 
+function createManualPurchaseId() {
+  return `manual-${crypto.getRandomValues(new Uint32Array(4)).join("-")}`;
+}
+
 const shoppingKey = "mealsmart.shopping";
 const savedShopping = readSettings(shoppingKey);
 const purchaseUnits = new Set(Array.from(purchaseUnit.options, (option) => option.value));
+let assignedManualPurchaseIds = false;
 const manualPurchases = Array.isArray(savedShopping.manual)
   ? savedShopping.manual.filter((entry) =>
     typeof entry?.name === "string" && entry.name.trim() &&
     typeof entry.category === "string" && purchaseUnits.has(entry.unit) && isPurchaseQuantity(entry.quantity),
-  ).map((entry) => ({ ...entry, bought: entry.bought === true }))
+  ).map((entry) => {
+    const hasId = typeof entry.manualId === "string" && entry.manualId.startsWith("manual-");
+    assignedManualPurchaseIds ||= !hasId;
+    return {
+      ...entry,
+      manualId: hasId ? entry.manualId : createManualPurchaseId(),
+      bought: entry.bought === true,
+    };
+  })
   : [];
 const calculatedChanges = new Map(
   Object.entries(savedShopping.calculated ?? {}).filter(([id, entry]) =>
@@ -178,6 +191,10 @@ function saveShopping() {
     manual: manualPurchases,
     calculated: Object.fromEntries(calculatedChanges),
   });
+}
+
+if (assignedManualPurchaseIds) {
+  saveShopping();
 }
 
 function calculatedShoppingEntries() {
@@ -316,6 +333,7 @@ function renderShopping() {
   }
   copyShoppingButton.disabled = groupedPurchases.length === 0;
   clearCopyResult();
+  document.dispatchEvent(new Event("mealsmart:shopping-updated"));
 }
 
 function focusPurchase(entry) {
@@ -372,6 +390,7 @@ purchaseForm.addEventListener("submit", (event) => {
   } else {
     const unit = purchaseUnit.value;
     entry = {
+      manualId: previous?.manualId ?? createManualPurchaseId(),
       name: purchaseName.value.trim(),
       category: purchaseCategory.value.trim(),
       unit,
