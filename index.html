@@ -7,14 +7,19 @@
   <link rel="stylesheet" href="styles.css">
   <script src="recipes.js" defer></script>
   <script src="prices.js" defer></script>
+  <script src="menu.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="shopping.js" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="layout brand">
       <span class="brand-mark" aria-hidden="true"></span>
       MealSmart
-      <a class="section-link" href="#catalog">Рецепты</a>
+      <nav class="site-nav" aria-label="Разделы">
+        <a class="section-link" href="#weekly-menu">Меню</a>
+        <a class="section-link" href="#catalog">Рецепты</a>
+      </nav>
     </div>
   </header>
 
@@ -73,7 +78,7 @@
 
           <div class="field">
             <label for="people">Число человек</label>
-            <input id="people" type="number" min="1" step="1" value="1" required
+            <input id="people" type="number" min="1" max="9007199254740991" step="1" value="1" required
                    autocomplete="off" aria-describedby="people-error">
             <p class="field-error" id="people-error" hidden>Введите целое число больше нуля.</p>
           </div>
@@ -99,8 +104,58 @@
 
     <p class="save-note" id="save-note">Изменения сохраняются автоматически в этом браузере.</p>
     <p class="save-note field-error" id="storage-error" role="alert" hidden>
-      Браузер не смог сохранить или восстановить настройки.
+      Браузер не смог сохранить или восстановить данные.
     </p>
+
+    <section class="week-menu" id="weekly-menu" aria-labelledby="week-menu-heading">
+      <header class="menu-header">
+        <h2 id="week-menu-heading">Меню на неделю</h2>
+        <button class="button button--primary" id="generate-menu" type="button">Подобрать меню</button>
+      </header>
+
+      <div class="week-overview" aria-live="polite">
+        <div>
+          <p class="week-stat-label">Приёмы пищи</p>
+          <p class="week-stat-value" id="week-filled"></p>
+        </div>
+        <div>
+          <p class="week-stat-label">Стоимость недели</p>
+          <p class="week-stat-value" id="week-cost"></p>
+          <p class="week-price-note" id="week-price-note" hidden></p>
+          <p id="week-budget" hidden></p>
+        </div>
+      </div>
+
+      <div class="week-grid" id="week-grid"></div>
+    </section>
+
+    <section class="card workspace-section" id="pantry" aria-labelledby="pantry-heading">
+      <h2 id="pantry-heading">Мои запасы</h2>
+      <form class="entry-form" id="pantry-form" autocomplete="off">
+        <div class="field">
+          <label for="pantry-product">Продукт</label>
+          <div class="select-field">
+            <select id="pantry-product" required>
+              <option value="">Выберите продукт</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pantry-quantity" id="pantry-quantity-label">Количество</label>
+          <input id="pantry-quantity" type="number" min="0" step="any" required>
+        </div>
+        <label class="product-choice">
+          <input id="pantry-available" type="checkbox" checked>
+          <span>В наличии</span>
+        </label>
+        <div class="actions">
+          <button class="button button--primary" id="pantry-submit" type="submit">Добавить запас</button>
+          <button class="button" id="pantry-cancel" type="button" hidden>Отмена</button>
+        </div>
+      </form>
+      <p class="help" id="pantry-empty">Добавьте продукты, которые есть дома.</p>
+      <ul class="entry-list" id="pantry-list"></ul>
+    </section>
 
     <section class="recipe-catalog" id="catalog" aria-labelledby="catalog-heading">
       <header class="catalog-header">
@@ -131,6 +186,42 @@
       </div>
     </section>
   </main>
+
+  <dialog class="meal-editor" id="meal-editor" aria-labelledby="meal-editor-heading"
+          aria-describedby="meal-editor-context">
+    <form id="meal-editor-form">
+      <h2 id="meal-editor-heading">Выбрать блюдо</h2>
+      <p id="meal-editor-context"></p>
+      <div class="field">
+        <label for="meal-editor-recipe">Блюдо из каталога</label>
+        <div class="select-field">
+          <select id="meal-editor-recipe" required></select>
+        </div>
+      </div>
+      <p class="help" id="meal-editor-note" hidden></p>
+      <div class="actions">
+        <button class="button button--primary" id="meal-editor-submit" type="submit">Сохранить</button>
+        <button class="button" id="meal-editor-cancel" type="button">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="pantry-row-template">
+    <li class="entry-row">
+      <div class="entry-details">
+        <strong class="entry-name"></strong>
+        <p class="entry-amount"></p>
+      </div>
+      <div class="actions">
+        <label class="product-choice">
+          <input class="entry-check" type="checkbox" autocomplete="off">
+          <span>В наличии</span>
+        </label>
+        <button class="button entry-edit" type="button">Изменить</button>
+        <button class="button entry-remove" type="button">Удалить</button>
+      </div>
+    </li>
+  </template>
 
   <template id="recipe-template">
     <details class="recipe">

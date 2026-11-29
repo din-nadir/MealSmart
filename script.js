@@ -2,6 +2,7 @@
 
 const preferencesKey = "mealsmart.preferences";
 const weekSettingsKey = "mealsmart.weekSettings";
+const weekMenuKey = "mealsmart.weekMenu";
 const saveNote = document.querySelector("#save-note");
 const storageError = document.querySelector("#storage-error");
 
@@ -79,6 +80,7 @@ document.querySelector("#preferences").addEventListener("change", () => {
     favorites: selectedProductIds(favorites),
     exclusions: excludedIds,
   });
+  renderWeekMenu();
 });
 
 const mode = document.querySelector("#mode");
@@ -98,6 +100,7 @@ const numberFields = {
 mode.addEventListener("change", () => {
   weekSettings.mode = mode.value;
   writeSettings(weekSettingsKey, weekSettings);
+  renderWeekMenu();
 });
 
 for (const [name, input] of Object.entries(numberFields)) {
@@ -119,12 +122,12 @@ for (const [name, input] of Object.entries(numberFields)) {
     if (isValid) {
       weekSettings[name] = input.value === "" ? null : input.valueAsNumber;
       writeSettings(weekSettingsKey, weekSettings);
+      renderWeekMenu();
     }
   });
 }
 
 const productsById = new Map(products.map((product) => [product.id, product]));
-const mealLabels = { breakfast: "Завтрак", lunch: "Обед", dinner: "Ужин" };
 const servingLabels = { one: "порция", few: "порции", many: "порций", other: "порции" };
 const servingPlural = new Intl.PluralRules("ru");
 const quantityFormat = new Intl.NumberFormat("ru");
@@ -133,11 +136,9 @@ const recipeLists = new Map(
   Array.from(document.querySelectorAll(".recipe-list"), (list) => [list.dataset.meal, list]),
 );
 
-document.querySelector("#recipe-count").textContent = `${recipes.length} рецептов`;
-
-for (const recipe of recipes) {
+function createRecipeCard(recipe, people) {
   const card = recipeTemplate.content.cloneNode(true);
-  const servings = `${recipe.baseServings} ${servingLabels[servingPlural.select(recipe.baseServings)]}`;
+  const servings = `${quantityFormat.format(people)} ${servingLabels[servingPlural.select(people)]}`;
   const metadata = [`${recipe.minutes} мин`, servings];
   if (recipe.tags.includes("healthy")) {
     metadata.push("ПП");
@@ -152,7 +153,8 @@ for (const recipe of recipes) {
     const product = productsById.get(productId);
     const item = document.createElement("li");
     const amount = document.createElement("span");
-    amount.textContent = `${quantityFormat.format(quantity)}\u00a0${product.unit}`;
+    const scaled = ingredientQuantity(quantity, recipe, people);
+    amount.textContent = `${quantityFormat.format(scaled)}\u00a0${product.unit}`;
     item.append(product.name, amount);
     ingredients.append(item);
   }
@@ -164,5 +166,225 @@ for (const recipe of recipes) {
     instructions.append(item);
   }
 
-  recipeLists.get(recipe.mealTypes[0]).append(card);
+  return card;
 }
+
+document.querySelector("#recipe-count").textContent = `${recipes.length} рецептов`;
+for (const recipe of recipes) {
+  recipeLists.get(recipe.mealTypes[0]).append(createRecipeCard(recipe, recipe.baseServings));
+}
+
+const weekGrid = document.querySelector("#week-grid");
+const weekFilled = document.querySelector("#week-filled");
+const weekCost = document.querySelector("#week-cost");
+const weekPriceNote = document.querySelector("#week-price-note");
+const weekBudget = document.querySelector("#week-budget");
+const mealEditor = document.querySelector("#meal-editor");
+const mealEditorForm = document.querySelector("#meal-editor-form");
+const mealEditorHeading = document.querySelector("#meal-editor-heading");
+const mealEditorContext = document.querySelector("#meal-editor-context");
+const mealEditorRecipe = document.querySelector("#meal-editor-recipe");
+const mealEditorNote = document.querySelector("#meal-editor-note");
+const mealEditorSubmit = document.querySelector("#meal-editor-submit");
+const mealEditorCancel = document.querySelector("#meal-editor-cancel");
+const storedMenu = readSettings(weekMenuKey);
+let editingSlot = null;
+let hasWeekMenu = Array.isArray(storedMenu);
+let weekMenu = weekMealTypes.map((type, index) => {
+  const id = storedMenu[index];
+  return recipesById.get(id)?.mealTypes.includes(type) ? id : null;
+});
+
+function formatTenge(amount) {
+  return `${quantityFormat.format(amount)}\u00a0₸`;
+}
+
+function getCurrentMealOptions() {
+  return getMealOptions(selectedProductIds(exclusions), weekSettings);
+}
+
+function mealRestrictionMessage({ matching, eligible }) {
+  if (matching.length === 0) {
+    return "Нет блюд с учётом исключений и режима питания.";
+  }
+  if (eligible.length === 0) {
+    return "Ни одно подходящее блюдо не укладывается в лимит времени.";
+  }
+  return "";
+}
+
+function describeEmptyMeal(options, quantities, estimate) {
+  const restriction = mealRestrictionMessage(options);
+  if (restriction) {
+    return restriction;
+  }
+  if (hasWeekMenu && weekSettings.budget !== null) {
+    const increases = options.eligible.map((recipe) => recipeCostIncrease(quantities, recipe, weekSettings.people));
+    const known = increases.filter((increase) => increase !== null);
+    if (known.length === 0) {
+      return "Для подходящих блюд нет полной оценки стоимости.";
+    }
+    if (estimate.total !== null && known.every((increase) => estimate.total + increase > weekSettings.budget)) {
+      return "Добавление блюда превысит недельный бюджет.";
+    }
+  }
+  return "Блюдо пока не выбрано.";
+}
+
+function renderWeekOverview(estimate) {
+  const filled = weekMenu.filter(Boolean).length;
+  weekFilled.textContent = `${filled} из ${weekMealTypes.length}`;
+  weekCost.textContent = "—";
+  weekPriceNote.hidden = filled === 0;
+  weekPriceNote.textContent = budgetPriceCatalog.label;
+
+  if (filled) {
+    if (estimate.total === null) {
+      weekCost.textContent = "Нет полной оценки";
+      const names = estimate.missingIds.map((id) => productsById.get(id).name);
+      weekPriceNote.textContent = `Нет цены для следующих продуктов: ${names.join(", ")}.`;
+    } else {
+      weekCost.textContent = formatTenge(estimate.total);
+    }
+  }
+
+  const { budget } = weekSettings;
+  weekBudget.hidden = budget === null;
+  weekBudget.classList.remove("field-error");
+  if (budget !== null) {
+    weekBudget.textContent = `Лимит недели ${formatTenge(budget)}`;
+    if (estimate.total !== null && estimate.total > budget) {
+      weekBudget.textContent = `Бюджет превышен на ${formatTenge(estimate.total - budget)}`;
+      weekBudget.classList.add("field-error");
+    }
+  }
+}
+
+function renderWeekMenu() {
+  const options = getCurrentMealOptions();
+  const quantities = weekQuantities(weekMenu, weekSettings.people);
+  const estimate = estimateWeek(quantities);
+  renderWeekOverview(estimate);
+
+  const openSlots = new Set(Array.from(
+    weekGrid.querySelectorAll(".recipe[open]"),
+    (card) => card.closest(".week-meal").dataset.slot,
+  ));
+  const days = document.createDocumentFragment();
+  for (const [dayIndex, day] of weekDays.entries()) {
+    const section = document.createElement("section");
+    const dayHeading = document.createElement("h3");
+    section.className = "week-day";
+    dayHeading.textContent = day;
+    section.append(dayHeading);
+
+    for (const [mealIndex, type] of mealTypes.entries()) {
+      const slotIndex = dayIndex * mealTypes.length + mealIndex;
+      const recipe = recipesById.get(weekMenu[slotIndex]);
+      const slot = document.createElement("div");
+      const mealHeading = document.createElement("h4");
+      slot.className = "week-meal";
+      slot.dataset.slot = String(slotIndex);
+      mealHeading.textContent = mealLabels[type];
+      slot.append(mealHeading);
+
+      if (recipe) {
+        const card = createRecipeCard(recipe, weekSettings.people);
+        card.firstElementChild.open = openSlots.has(slot.dataset.slot);
+        slot.append(card);
+      } else {
+        const placeholder = document.createElement("p");
+        placeholder.className = "week-empty";
+        placeholder.textContent = describeEmptyMeal(options[type], quantities, estimate);
+        slot.append(placeholder);
+      }
+
+      const editButton = document.createElement("button");
+      editButton.type = "button";
+      editButton.className = "button meal-edit";
+      editButton.textContent = recipe ? "Заменить" : "Выбрать блюдо";
+      editButton.setAttribute("aria-label", `${editButton.textContent} · ${day}, ${mealLabels[type]}`);
+      editButton.addEventListener("click", () => openMealEditor(slotIndex));
+      slot.append(editButton);
+
+      section.append(slot);
+    }
+    days.append(section);
+  }
+  weekGrid.replaceChildren(days);
+}
+
+function focusInvalidWeekField() {
+  const field = Object.values(numberFields).find((input) => !input.validity.valid);
+  field?.focus();
+  return Boolean(field);
+}
+
+function saveWeekMenu(entries) {
+  weekMenu = entries;
+  hasWeekMenu = true;
+  writeSettings(weekMenuKey, weekMenu);
+  renderWeekMenu();
+}
+
+function openMealEditor(slotIndex) {
+  if (focusInvalidWeekField()) {
+    return;
+  }
+
+  editingSlot = slotIndex;
+  const type = weekMealTypes[slotIndex];
+  const day = weekDays[Math.floor(slotIndex / mealTypes.length)];
+  const currentId = weekMenu[slotIndex];
+  const options = getCurrentMealOptions()[type];
+
+  mealEditorHeading.textContent = currentId ? "Заменить блюдо" : "Выбрать блюдо";
+  mealEditorContext.textContent = `${day} · ${mealLabels[type]}`;
+  mealEditorRecipe.replaceChildren(new Option("Выберите блюдо", ""));
+  for (const recipe of options.eligible) {
+    mealEditorRecipe.add(new Option(`${recipe.name} · ${recipe.minutes} мин`, recipe.id));
+  }
+  if (options.eligible.some((recipe) => recipe.id === currentId)) {
+    mealEditorRecipe.value = currentId;
+  }
+
+  const noChoices = options.eligible.length === 0;
+  mealEditorRecipe.disabled = noChoices;
+  mealEditorSubmit.disabled = noChoices;
+  mealEditorNote.hidden = !noChoices;
+  mealEditorNote.textContent = mealRestrictionMessage(options);
+  mealEditor.showModal();
+  (noChoices ? mealEditorCancel : mealEditorRecipe).focus();
+}
+
+mealEditorCancel.addEventListener("click", () => mealEditor.close());
+
+mealEditorForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!mealEditor.open) {
+    return;
+  }
+
+  const type = weekMealTypes[editingSlot];
+  const selectedId = mealEditorRecipe.value;
+  const allowed = getCurrentMealOptions()[type].eligible.some((recipe) => recipe.id === selectedId);
+  if (!allowed) {
+    return;
+  }
+
+  const entries = [...weekMenu];
+  entries[editingSlot] = selectedId;
+  mealEditor.close();
+  saveWeekMenu(entries);
+  weekGrid.querySelector(`[data-slot="${editingSlot}"] .meal-edit`).focus({ preventScroll: true });
+});
+
+document.querySelector("#generate-menu").addEventListener("click", () => {
+  if (focusInvalidWeekField()) {
+    return;
+  }
+  const entries = generateWeekMenu(getCurrentMealOptions(), selectedProductIds(favorites), weekSettings);
+  saveWeekMenu(entries);
+});
+
+renderWeekMenu();
