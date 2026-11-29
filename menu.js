@@ -6,12 +6,18 @@ const mealTypes = Object.keys(mealLabels);
 const weekMealTypes = weekDays.flatMap(() => mealTypes);
 const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
 
+function matchesFoodPreferences(recipe, excludedIds, mode) {
+  return (mode !== "meatless" || recipe.tags.includes("meatless")) &&
+    !recipe.ingredients.some(({ productId }) => excludedIds.has(productId));
+}
+
+function favoriteIngredientCount(recipe, favoriteIds) {
+  return recipe.ingredients.filter(({ productId }) => favoriteIds.has(productId)).length;
+}
+
 function getMealOptions(exclusions, settings) {
   const excludedIds = new Set(exclusions);
-  const allowed = recipes.filter((recipe) =>
-    (settings.mode !== "meatless" || recipe.tags.includes("meatless")) &&
-    !recipe.ingredients.some(({ productId }) => excludedIds.has(productId)),
-  );
+  const allowed = recipes.filter((recipe) => matchesFoodPreferences(recipe, excludedIds, settings.mode));
 
   return Object.fromEntries(mealTypes.map((type) => {
     const matching = allowed.filter((recipe) => recipe.mealTypes.includes(type));
@@ -188,7 +194,7 @@ function generateWeekMenu(options, favorites, settings) {
   const favoriteIds = new Set(favorites);
   const favoriteCounts = new Map(recipes.map((recipe) => [
     recipe.id,
-    recipe.ingredients.filter(({ productId }) => favoriteIds.has(productId)).length,
+    favoriteIngredientCount(recipe, favoriteIds),
   ]));
   const candidates = Object.fromEntries(mealTypes.map((type) => [
     type,

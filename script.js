@@ -133,7 +133,7 @@ const servingPlural = new Intl.PluralRules("ru");
 const quantityFormat = new Intl.NumberFormat("ru");
 const recipeTemplate = document.querySelector("#recipe-template");
 const recipeLists = new Map(
-  Array.from(document.querySelectorAll(".recipe-list"), (list) => [list.dataset.meal, list]),
+  Array.from(document.querySelectorAll(".recipe-list[data-meal]"), (list) => [list.dataset.meal, list]),
 );
 
 function createRecipeCard(recipe, people) {
@@ -312,6 +312,7 @@ function renderWeekMenu() {
     days.append(section);
   }
   weekGrid.replaceChildren(days);
+  document.dispatchEvent(new Event("mealsmart:menu-updated"));
 }
 
 function focusInvalidWeekField() {

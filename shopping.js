@@ -1,6 +1,7 @@
 "use strict";
 
 const pantryKey = "mealsmart.pantry";
+const productAmountFormat = new Intl.NumberFormat("ru", { maximumSignificantDigits: 15 });
 const savedPantry = readSettings(pantryKey);
 const pantry = new Map();
 
@@ -45,6 +46,16 @@ function resetPantryForm() {
 
 function savePantry() {
   writeSettings(pantryKey, Object.fromEntries(pantry));
+  renderShoppingAndRecipes();
+}
+
+function formatProductAmount(quantity, unit) {
+  return `${productAmountFormat.format(quantity)}\u00a0${unit}`;
+}
+
+function availableQuantity(productId) {
+  const entry = pantry.get(productId);
+  return entry?.available ? entry.quantity : 0;
 }
 
 function renderPantry() {
@@ -59,7 +70,7 @@ function renderPantry() {
 
     const row = pantryRowTemplate.content.cloneNode(true);
     row.querySelector(".entry-name").textContent = product.name;
-    row.querySelector(".entry-amount").textContent = `${quantityFormat.format(entry.quantity)}\u00a0${product.unit}`;
+    row.querySelector(".entry-amount").textContent = formatProductAmount(entry.quantity, product.unit);
 
     const available = row.querySelector(".entry-check");
     available.checked = entry.available;
@@ -114,3 +125,338 @@ pantryForm.addEventListener("submit", (event) => {
 });
 
 renderPantry();
+
+const shoppingMenuNote = document.querySelector("#shopping-menu-note");
+const shoppingGroups = document.querySelector("#shopping-groups");
+const purchaseRowTemplate = document.querySelector("#purchase-row-template");
+const addPurchaseButton = document.querySelector("#add-purchase");
+const copyShoppingButton = document.querySelector("#copy-shopping");
+const copyShoppingStatus = document.querySelector("#copy-shopping-status");
+const copyShoppingFallback = document.querySelector("#copy-shopping-fallback");
+const shoppingText = document.querySelector("#shopping-text");
+const purchaseEditor = document.querySelector("#purchase-editor");
+const purchaseForm = document.querySelector("#purchase-editor-form");
+const purchaseEditorHeading = document.querySelector("#purchase-editor-heading");
+const purchaseEditorProduct = document.querySelector("#purchase-editor-product");
+const manualFields = document.querySelector("#purchase-manual-fields");
+const purchaseName = document.querySelector("#purchase-name");
+const purchaseCategory = document.querySelector("#purchase-category");
+const purchaseUnit = document.querySelector("#purchase-unit");
+const purchaseQuantity = document.querySelector("#purchase-quantity");
+const purchaseQuantityLabel = document.querySelector("#purchase-quantity-label");
+const purchaseQuantityError = document.querySelector("#purchase-quantity-error");
+const purchaseRows = new Map();
+let groupedPurchases = [];
+let editingPurchase = null;
+
+const categories = [...new Set(products.map((product) => product.category).filter(Boolean))];
+categories.sort((a, b) => a.localeCompare(b, "ru"));
+document.querySelector("#purchase-categories").append(...categories.map((name) => new Option(name)));
+
+function isPurchaseQuantity(quantity) {
+  return Number.isFinite(quantity) && quantity > 0;
+}
+
+const shoppingKey = "mealsmart.shopping";
+const savedShopping = readSettings(shoppingKey);
+const purchaseUnits = new Set(Array.from(purchaseUnit.options, (option) => option.value));
+const manualPurchases = Array.isArray(savedShopping.manual)
+  ? savedShopping.manual.filter((entry) =>
+    typeof entry?.name === "string" && entry.name.trim() &&
+    typeof entry.category === "string" && purchaseUnits.has(entry.unit) && isPurchaseQuantity(entry.quantity),
+  ).map((entry) => ({ ...entry, bought: entry.bought === true }))
+  : [];
+const calculatedChanges = new Map(
+  Object.entries(savedShopping.calculated ?? {}).filter(([id, entry]) =>
+    productsById.has(id) && isPurchaseQuantity(entry?.deficit) &&
+    (entry.override === null || isPurchaseQuantity(entry.override)),
+  ),
+);
+
+function saveShopping() {
+  writeSettings(shoppingKey, {
+    manual: manualPurchases,
+    calculated: Object.fromEntries(calculatedChanges),
+  });
+}
+
+function calculatedShoppingEntries() {
+  const quantities = weekQuantities(weekMenu, weekSettings.people);
+  const entries = [];
+  let changesExpired = false;
+
+  for (const product of productsByName) {
+    const deficit = (quantities.get(product.id) ?? 0) - availableQuantity(product.id);
+    let change = calculatedChanges.get(product.id);
+    if (change && change.deficit !== deficit) {
+      const previousQuantity = change.override ?? change.deficit;
+      calculatedChanges.delete(product.id);
+      change = isPurchaseQuantity(deficit) && change.bought === true && deficit <= previousQuantity
+        ? { deficit, override: null, bought: true }
+        : null;
+      if (change) {
+        calculatedChanges.set(product.id, change);
+      }
+      changesExpired = true;
+    }
+
+    if (isPurchaseQuantity(deficit)) {
+      entries.push({ ...product, deficit, quantity: change?.override ?? deficit, bought: change?.bought === true });
+    }
+  }
+
+  if (changesExpired) {
+    saveShopping();
+  }
+  return entries;
+}
+
+function updateCalculatedPurchase(entry, quantity, bought) {
+  if (quantity === entry.deficit && !bought) {
+    calculatedChanges.delete(entry.id);
+  } else {
+    calculatedChanges.set(entry.id, {
+      deficit: entry.deficit,
+      override: quantity === entry.deficit ? null : quantity,
+      bought,
+    });
+  }
+}
+
+function groupShoppingEntries(entries) {
+  const groups = new Map();
+  for (const entry of entries) {
+    const category = entry.category || "Другое";
+    if (!groups.has(category)) {
+      groups.set(category, []);
+    }
+    groups.get(category).push(entry);
+  }
+  return [...groups].sort(([a], [b]) => a.localeCompare(b, "ru"));
+}
+
+function renderShoppingEntry(entry) {
+  const row = purchaseRowTemplate.content.firstElementChild.cloneNode(true);
+  const label = `${entry.name} (${entry.id ? "по меню" : "вручную"})`;
+  const note = row.querySelector(".purchase-note");
+  const bought = row.querySelector(".entry-check");
+  const edit = row.querySelector(".entry-edit");
+
+  row.querySelector(".entry-name").textContent = entry.name;
+  row.querySelector(".entry-amount").textContent = formatProductAmount(entry.quantity, entry.unit);
+  row.classList.toggle("entry-row--bought", entry.bought);
+  bought.checked = entry.bought;
+  bought.setAttribute("aria-label", `Куплено — ${label}`);
+  edit.setAttribute("aria-label", `Изменить товар — ${label}`);
+  edit.addEventListener("click", () => openPurchaseEditor(entry));
+  bought.addEventListener("change", () => {
+    entry.bought = bought.checked;
+    if (entry.id) {
+      updateCalculatedPurchase(entry, entry.quantity, entry.bought);
+    }
+    saveShopping();
+    row.classList.toggle("entry-row--bought", entry.bought);
+    clearCopyResult();
+  });
+
+  if (entry.id) {
+    row.dataset.productId = entry.id;
+    if (entry.quantity !== entry.deficit) {
+      note.hidden = false;
+      note.textContent = `По меню — ${formatProductAmount(entry.deficit, entry.unit)}`;
+      const reset = row.querySelector(".purchase-reset");
+      reset.hidden = false;
+      reset.setAttribute("aria-label", `Вернуть расчёт — ${entry.name}`);
+      reset.addEventListener("click", () => {
+        updateCalculatedPurchase(entry, entry.deficit, entry.bought && entry.deficit <= entry.quantity);
+        saveShopping();
+        renderShopping();
+        focusPurchase(entry);
+      });
+    }
+  } else {
+    note.hidden = false;
+    note.textContent = "Вручную";
+    const remove = row.querySelector(".entry-remove");
+    remove.hidden = false;
+    remove.setAttribute("aria-label", `Удалить товар — ${entry.name}`);
+    remove.addEventListener("click", () => {
+      manualPurchases.splice(manualPurchases.indexOf(entry), 1);
+      saveShopping();
+      renderShopping();
+      addPurchaseButton.focus();
+    });
+  }
+
+  purchaseRows.set(entry.id ?? entry, row);
+  return row;
+}
+
+function renderShopping() {
+  const calculated = calculatedShoppingEntries();
+  shoppingMenuNote.hidden = calculated.length > 0;
+  if (!shoppingMenuNote.hidden) {
+    shoppingMenuNote.textContent = weekMenu.some(Boolean)
+      ? "Запасов хватает на все блюда в меню."
+      : "Добавьте блюда в меню, чтобы рассчитать покупки.";
+  }
+
+  purchaseRows.clear();
+  groupedPurchases = groupShoppingEntries([...calculated, ...manualPurchases]);
+  shoppingGroups.replaceChildren();
+  for (const [category, entries] of groupedPurchases) {
+    const group = document.createElement("section");
+    const heading = document.createElement("h3");
+    const list = document.createElement("ul");
+    heading.textContent = category;
+    list.className = "entry-list";
+    list.append(...entries.map(renderShoppingEntry));
+    group.append(heading, list);
+    shoppingGroups.append(group);
+  }
+  copyShoppingButton.disabled = groupedPurchases.length === 0;
+  clearCopyResult();
+}
+
+function focusPurchase(entry) {
+  const edit = purchaseRows.get(entry.id ?? entry)?.querySelector(".entry-edit");
+  (edit ?? addPurchaseButton).focus();
+}
+
+function clearPurchaseError() {
+  purchaseQuantityError.hidden = true;
+  purchaseQuantity.removeAttribute("aria-invalid");
+}
+
+function openPurchaseEditor(entry = null) {
+  editingPurchase = entry;
+  const isCalculated = Boolean(entry?.id);
+  purchaseEditorHeading.textContent = isCalculated ? "Изменить количество" : entry ? "Изменить товар" : "Добавить товар";
+  purchaseEditorProduct.hidden = !isCalculated;
+  purchaseEditorProduct.textContent = isCalculated
+    ? `${entry.name} · по меню ${formatProductAmount(entry.deficit, entry.unit)}`
+    : "";
+  manualFields.hidden = isCalculated;
+  manualFields.disabled = isCalculated;
+  purchaseName.value = isCalculated ? "" : entry?.name ?? "";
+  purchaseCategory.value = isCalculated ? "" : entry?.category ?? "";
+  purchaseUnit.value = entry?.unit ?? "г";
+  purchaseQuantity.value = entry?.quantity ?? "";
+  purchaseQuantityLabel.textContent = `Количество, ${purchaseUnit.value}`;
+  clearPurchaseError();
+  purchaseEditor.showModal();
+  (isCalculated ? purchaseQuantity : purchaseName).focus();
+}
+
+addPurchaseButton.addEventListener("click", () => openPurchaseEditor());
+document.querySelector("#purchase-cancel").addEventListener("click", () => purchaseEditor.close());
+purchaseQuantity.addEventListener("input", clearPurchaseError);
+purchaseUnit.addEventListener("change", () => {
+  purchaseQuantityLabel.textContent = `Количество, ${purchaseUnit.value}`;
+});
+
+purchaseForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const quantity = purchaseQuantity.valueAsNumber;
+  if (!isPurchaseQuantity(quantity)) {
+    purchaseQuantityError.hidden = false;
+    purchaseQuantity.setAttribute("aria-invalid", "true");
+    purchaseQuantity.focus();
+    return;
+  }
+
+  const previous = editingPurchase;
+  let entry = previous;
+  if (previous?.id) {
+    updateCalculatedPurchase(previous, quantity, previous.bought && quantity <= previous.quantity);
+  } else {
+    const unit = purchaseUnit.value;
+    entry = {
+      name: purchaseName.value.trim(),
+      category: purchaseCategory.value.trim(),
+      unit,
+      quantity,
+      bought: previous?.bought === true && unit === previous.unit && quantity <= previous.quantity,
+    };
+    if (previous) {
+      manualPurchases[manualPurchases.indexOf(previous)] = entry;
+    } else {
+      manualPurchases.push(entry);
+    }
+  }
+
+  purchaseEditor.close();
+  saveShopping();
+  renderShopping();
+  focusPurchase(entry);
+});
+
+function clearCopyResult() {
+  copyShoppingStatus.hidden = true;
+  copyShoppingFallback.hidden = true;
+}
+
+copyShoppingButton.addEventListener("click", async () => {
+  const text = groupedPurchases.map(([category, entries]) => [
+    category,
+    ...entries.map(({ bought, name, quantity, unit }) =>
+      `[${bought ? "x" : " "}] ${name} — ${formatProductAmount(quantity, unit)}`,
+    ),
+  ].join("\n")).join("\n\n");
+
+  try {
+    await navigator.clipboard.writeText(text);
+    copyShoppingFallback.hidden = true;
+    copyShoppingStatus.textContent = "Список скопирован.";
+  } catch {
+    copyShoppingStatus.textContent = "Буфер обмена недоступен. Скопируйте текст из поля.";
+    shoppingText.value = text;
+    copyShoppingFallback.hidden = false;
+    shoppingText.focus();
+    shoppingText.select();
+  }
+  copyShoppingStatus.hidden = false;
+});
+
+const pantryRecipeList = document.querySelector("#pantry-recipe-list");
+const pantryRecipesEmpty = document.querySelector("#pantry-recipes-empty");
+
+function renderPantryRecipes() {
+  const excludedIds = new Set(selectedProductIds(exclusions));
+  const favoriteIds = new Set(selectedProductIds(favorites));
+  const ready = [];
+
+  for (const recipe of recipes) {
+    if (!matchesFoodPreferences(recipe, excludedIds, weekSettings.mode)) {
+      continue;
+    }
+    const servings = weekSettings.people ?? recipe.baseServings;
+    const ingredients = new Map();
+    addRecipeQuantities(ingredients, recipe, servings);
+    if ([...ingredients].every(([id, quantity]) => availableQuantity(id) >= quantity)) {
+      ready.push({ recipe, servings, score: favoriteIngredientCount(recipe, favoriteIds) });
+    }
+  }
+
+  ready.sort((a, b) => b.score - a.score);
+  const openRecipes = new Set(Array.from(
+    pantryRecipeList.querySelectorAll(".recipe[open]"),
+    (card) => card.dataset.recipeId,
+  ));
+  const cards = ready.map(({ recipe, servings }) => {
+    const card = createRecipeCard(recipe, servings).firstElementChild;
+    card.dataset.recipeId = recipe.id;
+    card.open = openRecipes.has(recipe.id);
+    return card;
+  });
+  pantryRecipesEmpty.hidden = cards.length > 0;
+  pantryRecipeList.replaceChildren(...cards);
+}
+
+function renderShoppingAndRecipes() {
+  renderShopping();
+  renderPantryRecipes();
+}
+
+document.addEventListener("mealsmart:menu-updated", renderShoppingAndRecipes);
+renderShoppingAndRecipes();

@@ -285,7 +285,8 @@ legend {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 44px;
   padding: 0.55rem 0.75rem;
@@ -602,7 +603,8 @@ summary:focus-visible {
   font-size: 0.875rem;
 }
 
-.meal-editor {
+.meal-editor,
+.purchase-editor {
   width: min(100% - 2rem, 30rem);
   max-width: none;
   max-height: calc(100% - 2rem);
@@ -614,11 +616,13 @@ summary:focus-visible {
   box-shadow: 0 14px 36px rgb(32 45 37 / 16%);
 }
 
-.meal-editor::backdrop {
+.meal-editor::backdrop,
+.purchase-editor::backdrop {
   background: rgb(32 45 37 / 48%);
 }
 
-.meal-editor h2 {
+.meal-editor h2,
+.purchase-editor h2 {
   font-size: 1.4rem;
 }
 
@@ -628,11 +632,13 @@ summary:focus-visible {
 }
 
 .meal-editor .field,
-.meal-editor .actions {
+.meal-editor .actions,
+.purchase-editor .field,
+.purchase-editor .actions {
   margin-top: 1rem;
 }
 
-.meal-editor button:disabled {
+.button:disabled {
   opacity: 0.55;
   cursor: default;
 }
@@ -640,6 +646,19 @@ summary:focus-visible {
 .workspace-section {
   margin-top: 1.25rem;
   scroll-margin-top: 1rem;
+}
+
+.workspace-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.workspace-heading h2 {
+  margin: 0;
 }
 
 .entry-form {
@@ -724,6 +743,48 @@ summary:focus-visible {
 .entry-amount {
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+.shopping-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+.shopping-groups > section {
+  min-width: 0;
+  padding: 0.85rem 1rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.shopping-groups h3 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.shopping-groups:not(:empty) {
+  margin-top: 1rem;
+}
+
+.entry-row--bought .entry-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+#copy-shopping-fallback {
+  margin-top: 0.75rem;
+}
+
+#shopping-text {
+  resize: vertical;
+}
+
+#pantry-recipe-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
 }
 
 @media (min-width: 48rem) {
