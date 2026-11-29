@@ -11,6 +11,7 @@
   <script src="script.js" defer></script>
   <script src="shopping.js" defer></script>
   <script src="price-editor.js" defer></script>
+  <script src="price-comparison.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -210,6 +211,16 @@
       </div>
     </section>
 
+    <section class="card workspace-section" id="price-comparison" aria-labelledby="price-comparison-heading">
+      <header class="workspace-heading">
+        <h2 id="price-comparison-heading">Сравнение корзин по магазинам</h2>
+        <a class="section-link" href="#price-city">Изменить город</a>
+      </header>
+      <p class="entry-amount" id="basket-city"></p>
+      <p class="help" id="basket-summary" role="status"></p>
+      <div class="basket-stores" id="basket-stores"></div>
+    </section>
+
     <section class="card workspace-section" id="pantry-recipes" aria-labelledby="pantry-recipes-heading">
       <h2 id="pantry-recipes-heading">Что можно приготовить</h2>
       <p class="help" id="pantry-recipes-empty" role="status" hidden>Пока нет блюд, для которых хватает запасов.</p>
@@ -354,6 +365,20 @@
         <button class="button entry-remove" type="button">Удалить</button>
       </div>
     </li>
+  </template>
+
+  <template id="store-basket-template">
+    <section class="basket-store">
+      <h3></h3>
+      <p class="basket-store-total" hidden></p>
+      <p class="entry-amount basket-store-note"></p>
+      <p class="entry-amount basket-store-unavailable" hidden></p>
+      <p class="entry-amount basket-store-missing" hidden></p>
+      <details class="more-products" hidden>
+        <summary>Упаковки и цены</summary>
+        <ul class="entry-list"></ul>
+      </details>
+    </section>
   </template>
 
   <template id="pantry-row-template">

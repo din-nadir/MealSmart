@@ -59,6 +59,7 @@ for (const offer of Array.isArray(savedPriceCatalog.offers) ? savedPriceCatalog.
 
 function savePriceCatalog() {
   writeSettings(priceCatalogKey, { city: priceCity.value, offers: [...priceOffers.values()] });
+  document.dispatchEvent(new Event("mealsmart:prices-updated"));
 }
 
 function renderPriceCities(preferredCity) {
@@ -104,6 +105,11 @@ function showPriceCatalogStatus(message) {
   priceCatalogStatus.hidden = !message;
 }
 
+function formatPriceOfferDetails(offer) {
+  const date = offer.updatedOn.split("-").reverse().join(".");
+  return [offer.city, date, offer.source].filter(Boolean).join(" · ");
+}
+
 function renderPriceOffers() {
   priceOffersList.replaceChildren();
   for (const { id, name } of priceStores) {
@@ -120,8 +126,7 @@ function renderPriceOffers() {
     const price = formatProductAmount(offer.priceKzt, "₸");
     row.querySelector(".entry-amount").textContent = `${size} · ${price} за упаковку`;
     const details = row.querySelector(".price-offer-details");
-    const date = offer.updatedOn.split("-").reverse().join(".");
-    details.textContent = [offer.city, date, offer.source].filter(Boolean).join(" · ");
+    details.textContent = formatPriceOfferDetails(offer);
     details.hidden = !details.textContent;
 
     const edit = row.querySelector(".entry-edit");

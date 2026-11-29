@@ -761,13 +761,15 @@ summary:focus-visible {
   padding-top: 0.75rem;
 }
 
-.shopping-groups {
+.shopping-groups,
+.basket-stores {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 1rem;
 }
 
-.shopping-groups > section {
+.shopping-groups > section,
+.basket-store {
   min-width: 0;
   padding: 0.85rem 1rem 0.25rem;
   border: 1px solid var(--border);
@@ -775,14 +777,34 @@ summary:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.shopping-groups h3 {
+.shopping-groups h3,
+.basket-store h3 {
   margin: 0;
   color: var(--accent);
   font-size: 1rem;
 }
 
-.shopping-groups:not(:empty) {
+.shopping-groups:not(:empty),
+.basket-stores:not(:empty) {
   margin-top: 1rem;
+}
+
+.basket-store {
+  padding-bottom: 0.75rem;
+}
+
+.basket-store-total {
+  margin-block: 0.35rem;
+  font-weight: 700;
+}
+
+.basket-store-missing,
+.basket-store-unavailable {
+  margin-top: 0.35rem;
+}
+
+.basket-store .entry-list {
+  margin-top: 0;
 }
 
 .entry-row--bought .entry-name {
