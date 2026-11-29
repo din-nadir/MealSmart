@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Настройки питания · MealSmart</title>
+  <title>MealSmart · Планирование питания</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="recipes.js" defer></script>
+  <script src="prices.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -12,6 +14,7 @@
     <div class="layout brand">
       <span class="brand-mark" aria-hidden="true"></span>
       MealSmart
+      <a class="section-link" href="#catalog">Рецепты</a>
     </div>
   </header>
 
@@ -27,12 +30,24 @@
 
         <fieldset aria-describedby="preference-help">
           <legend>Любимые продукты</legend>
-          <div class="product-list" id="favorites"></div>
+          <div id="favorites">
+            <div class="product-list"></div>
+            <details class="more-products">
+              <summary>Ещё продукты</summary>
+              <div class="product-list"></div>
+            </details>
+          </div>
         </fieldset>
 
         <fieldset class="exclusions" aria-describedby="preference-help">
           <legend>Исключаемые продукты</legend>
-          <div class="product-list" id="exclusions"></div>
+          <div id="exclusions">
+            <div class="product-list"></div>
+            <details class="more-products">
+              <summary>Ещё продукты</summary>
+              <div class="product-list"></div>
+            </details>
+          </div>
         </fieldset>
 
         <p class="help" id="preference-help">Если продукт отмечен в обоих списках, действует исключение.</p>
@@ -86,6 +101,51 @@
     <p class="save-note field-error" id="storage-error" role="alert" hidden>
       Браузер не смог сохранить или восстановить настройки.
     </p>
+
+    <section class="recipe-catalog" id="catalog" aria-labelledby="catalog-heading">
+      <header class="catalog-header">
+        <div>
+          <h2 id="catalog-heading">Каталог рецептов</h2>
+          <p class="recipe-count" id="recipe-count"></p>
+        </div>
+        <nav class="meal-nav" aria-label="Приёмы пищи">
+          <a class="section-link" href="#breakfast-recipes">Завтраки</a>
+          <a class="section-link" href="#lunch-recipes">Обеды</a>
+          <a class="section-link" href="#dinner-recipes">Ужины</a>
+        </nav>
+      </header>
+
+      <div class="recipe-groups">
+        <section class="recipe-group" id="breakfast-recipes" aria-labelledby="breakfast-heading">
+          <h3 id="breakfast-heading">Завтраки</h3>
+          <div class="recipe-list" data-meal="breakfast"></div>
+        </section>
+        <section class="recipe-group" id="lunch-recipes" aria-labelledby="lunch-heading">
+          <h3 id="lunch-heading">Обеды</h3>
+          <div class="recipe-list" data-meal="lunch"></div>
+        </section>
+        <section class="recipe-group" id="dinner-recipes" aria-labelledby="dinner-heading">
+          <h3 id="dinner-heading">Ужины</h3>
+          <div class="recipe-list" data-meal="dinner"></div>
+        </section>
+      </div>
+    </section>
   </main>
+
+  <template id="recipe-template">
+    <details class="recipe">
+      <summary>
+        <span class="recipe-name"></span>
+        <span class="recipe-meta"></span>
+      </summary>
+      <div class="recipe-content">
+        <p class="recipe-meals"></p>
+        <h4>Ингредиенты</h4>
+        <ul class="recipe-ingredients"></ul>
+        <h4>Приготовление</h4>
+        <ol class="recipe-steps"></ol>
+      </div>
+    </details>
+  </template>
 </body>
 </html>

@@ -1,20 +1,5 @@
 "use strict";
 
-const products = [
-  { id: "chicken", name: "Курица" },
-  { id: "pork", name: "Свинина" },
-  { id: "fish", name: "Рыба" },
-  { id: "seafood", name: "Морепродукты" },
-  { id: "eggs", name: "Яйца" },
-  { id: "milk", name: "Молоко" },
-  { id: "oats", name: "Овсяные хлопья" },
-  { id: "rice", name: "Рис" },
-  { id: "potatoes", name: "Картофель" },
-  { id: "tomatoes", name: "Помидоры" },
-  { id: "carrots", name: "Морковь" },
-  { id: "beans", name: "Фасоль" },
-];
-
 const preferencesKey = "mealsmart.preferences";
 const weekSettingsKey = "mealsmart.weekSettings";
 const saveNote = document.querySelector("#save-note");
@@ -45,9 +30,11 @@ function writeSettings(key, settings) {
 }
 
 function renderProductChoices(container, savedProducts) {
+  const initialProductCount = 12;
+  const [initialList, additionalList] = container.querySelectorAll(".product-list");
   const selectedIds = new Set(Array.isArray(savedProducts) ? savedProducts : []);
 
-  return products.map((product) => {
+  const choices = products.map((product, index) => {
     const label = document.createElement("label");
     const input = document.createElement("input");
     const text = document.createElement("span");
@@ -60,9 +47,13 @@ function renderProductChoices(container, savedProducts) {
     text.textContent = product.name;
 
     label.append(input, text);
-    container.append(label);
+    const productList = index < initialProductCount ? initialList : additionalList;
+    productList.append(label);
     return input;
   });
+
+  container.querySelector("details").open = additionalList.querySelector(":checked") !== null;
+  return choices;
 }
 
 function selectedProductIds(choices) {
@@ -130,4 +121,48 @@ for (const [name, input] of Object.entries(numberFields)) {
       writeSettings(weekSettingsKey, weekSettings);
     }
   });
+}
+
+const productsById = new Map(products.map((product) => [product.id, product]));
+const mealLabels = { breakfast: "Завтрак", lunch: "Обед", dinner: "Ужин" };
+const servingLabels = { one: "порция", few: "порции", many: "порций", other: "порции" };
+const servingPlural = new Intl.PluralRules("ru");
+const quantityFormat = new Intl.NumberFormat("ru");
+const recipeTemplate = document.querySelector("#recipe-template");
+const recipeLists = new Map(
+  Array.from(document.querySelectorAll(".recipe-list"), (list) => [list.dataset.meal, list]),
+);
+
+document.querySelector("#recipe-count").textContent = `${recipes.length} рецептов`;
+
+for (const recipe of recipes) {
+  const card = recipeTemplate.content.cloneNode(true);
+  const servings = `${recipe.baseServings} ${servingLabels[servingPlural.select(recipe.baseServings)]}`;
+  const metadata = [`${recipe.minutes} мин`, servings];
+  if (recipe.tags.includes("healthy")) {
+    metadata.push("ПП");
+  }
+
+  card.querySelector(".recipe-name").textContent = recipe.name;
+  card.querySelector(".recipe-meta").textContent = metadata.join(" · ");
+  card.querySelector(".recipe-meals").textContent = recipe.mealTypes.map((meal) => mealLabels[meal]).join(" · ");
+
+  const ingredients = card.querySelector(".recipe-ingredients");
+  for (const { productId, quantity } of recipe.ingredients) {
+    const product = productsById.get(productId);
+    const item = document.createElement("li");
+    const amount = document.createElement("span");
+    amount.textContent = `${quantityFormat.format(quantity)}\u00a0${product.unit}`;
+    item.append(product.name, amount);
+    ingredients.append(item);
+  }
+
+  const instructions = card.querySelector(".recipe-steps");
+  for (const step of recipe.steps) {
+    const item = document.createElement("li");
+    item.textContent = step;
+    instructions.append(item);
+  }
+
+  recipeLists.get(recipe.mealTypes[0]).append(card);
 }
