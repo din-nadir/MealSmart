@@ -756,13 +756,25 @@ summary:focus-visible {
   margin-top: 1rem;
 }
 
+.price-offer-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.35rem;
+}
+
+.price-offer-details .section-link {
+  padding-inline: 0.45rem;
+  text-decoration: underline;
+}
+
 .price-catalog-links {
   border-top: 1px solid var(--border);
   padding-top: 0.75rem;
 }
 
 .shopping-groups,
-.basket-stores {
+.basket-stores:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 1rem;
@@ -806,6 +818,41 @@ summary:focus-visible {
 
 .basket-store .entry-list {
   margin-top: 0;
+}
+
+.basket-delivery-settings {
+  margin-top: 1rem;
+}
+
+.basket-delivery-settings .basket-stores {
+  margin-top: 0;
+}
+
+.delivery-store legend {
+  margin-bottom: 0;
+  padding-inline: 0.25rem;
+  color: var(--accent);
+}
+
+.delivery-fields {
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
+}
+
+.delivery-fields .field {
+  width: 100%;
+}
+
+.basket-checkout {
+  margin-top: 0.65rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.basket-final-total {
+  margin-block: 0.2rem;
+  font-weight: 700;
 }
 
 .multi-store-basket {

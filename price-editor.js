@@ -105,9 +105,27 @@ function showPriceCatalogStatus(message) {
   priceCatalogStatus.hidden = !message;
 }
 
-function formatPriceOfferDetails(offer) {
+function createStoreCatalogLink(store, label) {
+  const link = document.createElement("a");
+  link.className = "section-link";
+  link.href = store.catalogUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = label;
+  return link;
+}
+
+function renderPriceOfferDetails(container, offer) {
   const date = offer.updatedOn.split("-").reverse().join(".");
-  return [offer.city, date, offer.source].filter(Boolean).join(" · ");
+  const metadata = document.createElement("span");
+  metadata.textContent = [offer.city, date, offer.source].filter(Boolean).join(" · ");
+  const store = priceStores.find(({ id }) => id === offer.storeId);
+  const link = createStoreCatalogLink(store, "Сверить цену");
+  link.setAttribute("aria-label", `Сверить цену на сайте ${store.name}`);
+  if (metadata.textContent) {
+    container.append(metadata);
+  }
+  container.append(link);
 }
 
 function renderPriceOffers() {
@@ -125,9 +143,7 @@ function renderPriceOffers() {
     const size = formatProductAmount(offer.packageSize, offer.unit);
     const price = formatProductAmount(offer.priceKzt, "₸");
     row.querySelector(".entry-amount").textContent = `${size} · ${price} за упаковку`;
-    const details = row.querySelector(".price-offer-details");
-    details.textContent = formatPriceOfferDetails(offer);
-    details.hidden = !details.textContent;
+    renderPriceOfferDetails(row.querySelector(".price-offer-details"), offer);
 
     const edit = row.querySelector(".entry-edit");
     edit.setAttribute("aria-label", `Изменить предложение — ${name}`);
@@ -243,5 +259,6 @@ priceProduct.addEventListener("change", () => {
 document.addEventListener("mealsmart:shopping-updated", renderPriceProducts);
 
 document.querySelector("#price-catalog-label").textContent = budgetPriceCatalog.label;
+document.querySelector("#store-catalog-links").append(...priceStores.map((store) => createStoreCatalogLink(store, store.name)));
 renderPriceCities(savedPriceCatalog.city);
 renderPriceProducts();

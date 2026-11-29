@@ -11,6 +11,7 @@
   <script src="script.js" defer></script>
   <script src="shopping.js" defer></script>
   <script src="price-editor.js" defer></script>
+  <script src="delivery.js" defer></script>
   <script src="price-comparison.js" defer></script>
 </head>
 <body>
@@ -203,11 +204,7 @@
       <p class="help" id="price-catalog-status" role="status" hidden></p>
       <div class="price-catalog-links">
         <p>Проверьте город, цены и наличие на сайте магазина.</p>
-        <nav class="actions" aria-label="Официальные каталоги магазинов">
-          <a class="section-link" href="https://magnum.kz/catalog?city=astana" target="_blank" rel="noopener noreferrer">Magnum</a>
-          <a class="section-link" href="https://anvar.kz/stock/product/super-tsena/" target="_blank" rel="noopener noreferrer">Анвар</a>
-          <a class="section-link" href="https://arbuz.kz/catalog/" target="_blank" rel="noopener noreferrer">Arbuz</a>
-        </nav>
+        <nav class="actions" id="store-catalog-links" aria-label="Официальные каталоги магазинов"></nav>
       </div>
     </section>
 
@@ -217,7 +214,14 @@
         <a class="section-link" href="#price-city">Изменить город</a>
       </header>
       <p class="entry-amount" id="basket-city"></p>
+      <fieldset class="basket-delivery-settings">
+        <legend>Доставка</legend>
+        <p class="entry-amount" id="delivery-no-city" hidden>Выберите город, чтобы указать доставку.</p>
+        <div class="basket-stores" id="delivery-stores"></div>
+      </fieldset>
       <p class="help" id="basket-summary" role="status"></p>
+      <p class="entry-amount" id="basket-delivery-summary" role="status" hidden></p>
+      <p class="entry-amount" id="basket-budget-note" hidden>Бюджет на неделю не задан.</p>
       <div class="basket-stores" id="basket-stores"></div>
       <section class="multi-store-basket" id="multi-store-basket" aria-labelledby="multi-store-heading" hidden>
         <h3 id="multi-store-heading">Покупка в нескольких магазинах</h3>
@@ -226,6 +230,7 @@
         <p class="entry-amount" id="multi-store-note" hidden></p>
         <p class="entry-amount basket-store-unavailable" hidden></p>
         <p class="entry-amount basket-store-missing" hidden></p>
+        <div class="basket-checkout"></div>
         <div class="basket-stores" id="multi-store-groups"></div>
       </section>
     </section>
@@ -367,7 +372,7 @@
       <div class="entry-details">
         <strong class="entry-name"></strong>
         <p class="entry-amount"></p>
-        <p class="entry-amount price-offer-details" hidden></p>
+        <p class="entry-amount price-offer-details"></p>
       </div>
       <div class="actions">
         <button class="button entry-edit" type="button">Изменить</button>
@@ -383,11 +388,36 @@
       <p class="entry-amount basket-store-note"></p>
       <p class="entry-amount basket-store-unavailable" hidden></p>
       <p class="entry-amount basket-store-missing" hidden></p>
+      <div class="basket-checkout"></div>
       <details class="more-products" hidden>
         <summary>Упаковки и цены</summary>
         <ul class="entry-list"></ul>
       </details>
     </section>
+  </template>
+
+  <template id="delivery-store-template">
+    <fieldset class="basket-store delivery-store">
+      <legend></legend>
+      <div class="delivery-fields">
+        <div class="field">
+          <label>Стоимость доставки, ₸</label>
+          <input class="delivery-fee" type="number" min="0" step="any" placeholder="Не указана" autocomplete="off">
+          <p class="field-error" role="alert" hidden>Введите сумму от 0 ₸.</p>
+        </div>
+        <label class="product-choice">
+          <input class="no-delivery" type="checkbox" autocomplete="off">
+          <span>Покупка без доставки</span>
+        </label>
+      </div>
+    </fieldset>
+  </template>
+
+  <template id="basket-checkout-template">
+    <p class="entry-amount basket-delivery"></p>
+    <p class="basket-final-total"></p>
+    <p class="entry-amount basket-total-difference" hidden></p>
+    <p class="entry-amount basket-budget" hidden></p>
   </template>
 
   <template id="pantry-row-template">

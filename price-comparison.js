@@ -2,8 +2,11 @@
 
 const basketCity = document.querySelector("#basket-city");
 const basketSummary = document.querySelector("#basket-summary");
+const basketDeliverySummary = document.querySelector("#basket-delivery-summary");
+const basketBudgetNote = document.querySelector("#basket-budget-note");
 const basketStores = document.querySelector("#basket-stores");
 const storeBasketTemplate = document.querySelector("#store-basket-template");
+const basketCheckoutTemplate = document.querySelector("#basket-checkout-template");
 const multiStoreBasket = document.querySelector("#multi-store-basket");
 const multiStoreNote = document.querySelector("#multi-store-note");
 const multiStoreGroups = document.querySelector("#multi-store-groups");
@@ -97,6 +100,30 @@ function assessMultiStoreBasket(entries, baskets) {
   return summarizeBasket(rows, missing, unavailable);
 }
 
+function assessBasketCheckout(basket, city, stores) {
+  let feeSum = 0;
+  const missingDelivery = [];
+  for (const store of stores) {
+    const fee = deliveryFee(city, store.id);
+    if (fee === null) {
+      missingDelivery.push(store.name);
+    } else {
+      feeSum += fee;
+    }
+  }
+
+  const hasDeliveryStores = stores.length > 0;
+  const delivery = hasDeliveryStores && !missingDelivery.length && Number.isFinite(feeSum) ? basketPrice(feeSum) : null;
+  let total = null;
+  if (basket.complete && delivery !== null) {
+    const sum = basket.subtotal + delivery;
+    if (Number.isFinite(sum)) {
+      total = basketPrice(sum);
+    }
+  }
+  return { ...basket, hasDeliveryStores, missingDelivery, delivery, total };
+}
+
 function createBasketRow({ entry, offer, packages, cost }) {
   const row = document.createElement("li");
   row.className = "entry-row";
@@ -112,9 +139,8 @@ function createBasketRow({ entry, offer, packages, cost }) {
   const rowPrice = formatProductAmount(cost, "₸");
   calculation.textContent = `К покупке ${quantity} · ${formatProductAmount(packages, "уп.")} по ${packageSize} · ${packagePrice} за упаковку = ${rowPrice}`;
   const source = document.createElement("p");
-  source.className = "entry-amount";
-  source.textContent = formatPriceOfferDetails(offer);
-  source.hidden = !source.textContent;
+  source.className = "entry-amount price-offer-details";
+  renderPriceOfferDetails(source, offer);
   details.append(name, calculation, source);
   row.append(details);
   return row;
@@ -147,7 +173,58 @@ function renderBasketAmounts(card, basket) {
   }
 }
 
-function createStoreBasket(basket, minimum, isExpanded) {
+function renderBasketCheckout(card, basket, minimumTotal, multiStore = false) {
+  const checkout = basketCheckoutTemplate.content.cloneNode(true);
+  const shipping = checkout.querySelector(".basket-delivery");
+  if (basket.delivery !== null) {
+    const label = multiStore && !basket.complete ? "Доставка по оценённым позициям" : "Доставка";
+    shipping.textContent = `${label} — ${formatProductAmount(basket.delivery, "₸")}`;
+  } else if (basket.missingDelivery.length) {
+    const stores = multiStore ? ` — ${basket.missingDelivery.join(", ")}` : "";
+    shipping.textContent = `Стоимость доставки не указана${stores}.`;
+  } else {
+    shipping.textContent = basket.hasDeliveryStores
+      ? "Не удалось рассчитать стоимость доставки."
+      : "Доставка недоступна.";
+  }
+
+  const total = checkout.querySelector(".basket-final-total");
+  if (basket.total === null) {
+    total.textContent = weekSettings.budget === null ? "Итог недоступен." : "Итог и результат по бюджету недоступны.";
+  } else {
+    total.textContent = `Итог с доставкой — ${formatProductAmount(basket.total, "₸")}`;
+
+    if (Number.isFinite(minimumTotal)) {
+      const comparison = checkout.querySelector(".basket-total-difference");
+      const delta = basketPrice(basket.total - minimumTotal);
+      const difference = formatProductAmount(Math.abs(delta), "₸");
+      if (!multiStore) {
+        comparison.textContent = `Разница с лучшим итогом — ${difference}`;
+      } else if (delta === 0) {
+        comparison.textContent = "Итог совпадает с лучшим итогом в одном магазине.";
+      } else {
+        const direction = delta < 0 ? "дешевле" : "дороже";
+        comparison.textContent = `С доставкой на ${difference} ${direction} лучшей корзины в одном магазине.`;
+      }
+      comparison.hidden = false;
+    }
+
+    if (weekSettings.budget !== null) {
+      const budget = checkout.querySelector(".basket-budget");
+      const remainder = basketPrice(weekSettings.budget - basket.total);
+      if (remainder === 0) {
+        budget.textContent = "Ровно по бюджету";
+      } else {
+        const label = remainder > 0 ? "Остаток бюджета" : "Перерасход бюджета";
+        budget.textContent = `${label} — ${formatProductAmount(Math.abs(remainder), "₸")}`;
+      }
+      budget.hidden = false;
+    }
+  }
+  card.querySelector(".basket-checkout").replaceChildren(checkout);
+}
+
+function createStoreBasket(basket, minimum, minimumTotal, isExpanded) {
   const card = storeBasketTemplate.content.firstElementChild.cloneNode(true);
   card.dataset.store = basket.store.id;
   card.querySelector("h3").textContent = basket.store.name;
@@ -157,6 +234,7 @@ function createStoreBasket(basket, minimum, isExpanded) {
   note.textContent = basket.complete
     ? `Разница с минимумом — ${formatProductAmount(basketPrice(basket.subtotal - minimum), "₸")}`
     : "Неполная корзина";
+  renderBasketCheckout(card, basket, minimumTotal);
 
   const details = card.querySelector("details");
   details.hidden = !basket.rows.length;
@@ -165,7 +243,7 @@ function createStoreBasket(basket, minimum, isExpanded) {
   return card;
 }
 
-function renderMultiStoreBasket(basket, minimum) {
+function renderMultiStoreBasket(basket, minimum, minimumTotal) {
   multiStoreBasket.hidden = false;
   renderBasketAmounts(multiStoreBasket, basket);
   multiStoreNote.hidden = basket.complete && !Number.isFinite(minimum);
@@ -175,6 +253,7 @@ function renderMultiStoreBasket(basket, minimum) {
     const difference = formatProductAmount(basketPrice(minimum - basket.subtotal), "₸");
     multiStoreNote.textContent = `Экономия по сравнению с лучшей корзиной в одном магазине — ${difference}`;
   }
+  renderBasketCheckout(multiStoreBasket, basket, minimumTotal, true);
 
   multiStoreGroups.replaceChildren();
   for (const store of priceStores) {
@@ -195,9 +274,20 @@ function renderMultiStoreBasket(basket, minimum) {
   }
 }
 
+function basketLeaderText(leaders, comparison, emptyMessage) {
+  if (!leaders.length) {
+    return emptyMessage;
+  }
+  const label = leaders.length > 1 ? "Самые выгодные магазины" : "Самый выгодный магазин";
+  return `${label} ${comparison} — ${leaders.join(", ")}.`;
+}
+
 function renderBasketComparison() {
   const entries = basketQuantities(groupedPurchases.flatMap(([, purchases]) => purchases));
-  basketCity.textContent = priceCity.value ? `Город — ${priceCity.selectedOptions[0].text}` : "Город не указан.";
+  const city = priceCity.value;
+  basketCity.textContent = city ? `Город — ${priceCity.selectedOptions[0].text}` : "Город не указан.";
+  basketDeliverySummary.hidden = !entries.length;
+  basketBudgetNote.hidden = weekSettings.budget !== null;
   if (!entries.length) {
     basketSummary.textContent = "Нет товаров для сравнения";
     basketStores.replaceChildren();
@@ -205,26 +295,30 @@ function renderBasketComparison() {
     return;
   }
 
-  const baskets = priceStores.map((store) => assessStoreBasket(entries, store, priceCity.value));
+  const baskets = priceStores.map((store) => assessBasketCheckout(assessStoreBasket(entries, store, city), city, [store]));
   const completeBaskets = baskets.filter(({ complete }) => complete);
   const minimum = Math.min(...completeBaskets.map(({ subtotal }) => subtotal));
   const leaders = completeBaskets.filter(({ subtotal }) => subtotal === minimum).map(({ store }) => store.name);
-  if (leaders.length) {
-    const label = leaders.length > 1 ? "Самые выгодные магазины" : "Самый выгодный магазин";
-    basketSummary.textContent = `${label} по стоимости товаров — ${leaders.join(", ")}.`;
-  } else {
-    basketSummary.textContent = "Полных корзин в одном магазине нет.";
-  }
+  basketSummary.textContent = basketLeaderText(leaders, "по стоимости товаров", "Полных корзин в одном магазине нет.");
+
+  const pricedDeliveryBaskets = baskets.filter(({ total }) => total !== null);
+  const minimumTotal = Math.min(...pricedDeliveryBaskets.map(({ total }) => total));
+  const deliveryLeaders = pricedDeliveryBaskets.filter(({ total }) => total === minimumTotal).map(({ store }) => store.name);
+  basketDeliverySummary.textContent = basketLeaderText(deliveryLeaders, "с учётом доставки", "Полных итогов с учётом доставки нет.");
 
   const expandedStores = new Set([...basketStores.querySelectorAll("details[open]")].map((details) =>
     details.closest(".basket-store").dataset.store,
   ));
   basketStores.replaceChildren(...baskets.map((basket) =>
-    createStoreBasket(basket, minimum, expandedStores.has(basket.store.id)),
+    createStoreBasket(basket, minimum, minimumTotal, expandedStores.has(basket.store.id)),
   ));
-  renderMultiStoreBasket(assessMultiStoreBasket(entries, baskets), minimum);
+  const multi = assessMultiStoreBasket(entries, baskets);
+  const usedStores = new Set(multi.rows.map(({ offer }) => offer.storeId));
+  const multiStores = priceStores.filter(({ id }) => usedStores.has(id));
+  renderMultiStoreBasket(assessBasketCheckout(multi, city, multiStores), minimum, minimumTotal);
 }
 
 document.addEventListener("mealsmart:prices-updated", renderBasketComparison);
 document.addEventListener("mealsmart:shopping-updated", renderBasketComparison);
+document.addEventListener("mealsmart:delivery-updated", renderBasketComparison);
 renderBasketComparison();

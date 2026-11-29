@@ -44,10 +44,10 @@ const budgetPriceCatalog = {
 
 const demoPriceCity = "Астана";
 const priceStores = [
-  { id: "magnum", name: "Magnum", demoFactors: [1, 1, 1] },
-  { id: "small", name: "SMALL", demoFactors: [0.9, 1.05, 1.1] },
-  { id: "anvar", name: "Анвар", demoFactors: [1.05, 0.9, 0.95] },
-  { id: "arbuz", name: "Arbuz", demoFactors: [1.15, 1.1, 0.9] },
+  { id: "magnum", name: "Magnum", catalogUrl: "https://magnum.kz/catalog?city=astana", demoFactors: [1, 1, 1] },
+  { id: "small", name: "SMALL", catalogUrl: "https://small.kz/ru/astana", demoFactors: [0.9, 1.05, 1.1] },
+  { id: "anvar", name: "Анвар", catalogUrl: "https://anvar.kz/stock/product/super-tsena/", demoFactors: [1.05, 0.9, 0.95] },
+  { id: "arbuz", name: "Arbuz", catalogUrl: "https://arbuz.kz/catalog/", demoFactors: [1.15, 1.1, 0.9] },
 ];
 
 const demoPriceOffers = products.flatMap((product, index) => {
