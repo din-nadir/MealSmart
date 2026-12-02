@@ -128,6 +128,9 @@ const productsById = new Map(products.map((product) => [product.id, product]));
 const servingLabels = { one: "порция", few: "порции", many: "порций", other: "порции" };
 const servingPlural = new Intl.PluralRules("ru");
 const quantityFormat = new Intl.NumberFormat("ru");
+const weekDayTemplate = document.querySelector("#week-day-template");
+const weekMealTemplate = document.querySelector("#week-meal-template");
+const weekEmptyTemplate = document.querySelector("#week-empty-template");
 const mealEditTemplate = document.querySelector("#meal-edit-template");
 const recipeTemplate = document.querySelector("#recipe-template");
 const recipeLists = new Map(
@@ -270,29 +273,22 @@ function renderWeekMenu() {
   ));
   const days = document.createDocumentFragment();
   for (const [dayIndex, day] of weekDays.entries()) {
-    const section = document.createElement("section");
-    const dayHeading = document.createElement("h3");
-    section.className = "week-day";
-    dayHeading.textContent = day;
-    section.append(dayHeading);
+    const section = weekDayTemplate.content.firstElementChild.cloneNode(true);
+    section.firstElementChild.textContent = day;
 
     for (const [mealIndex, type] of mealTypes.entries()) {
       const slotIndex = dayIndex * mealTypes.length + mealIndex;
       const recipe = recipesById.get(weekMenu[slotIndex]);
-      const slot = document.createElement("div");
-      const mealHeading = document.createElement("h4");
-      slot.className = "week-meal";
+      const slot = weekMealTemplate.content.firstElementChild.cloneNode(true);
       slot.dataset.slot = String(slotIndex);
-      mealHeading.textContent = mealLabels[type];
-      slot.append(mealHeading);
+      slot.firstElementChild.textContent = mealLabels[type];
 
       if (recipe) {
         const card = createRecipeCard(recipe, weekSettings.people);
         card.firstElementChild.open = openSlots.has(slot.dataset.slot);
         slot.append(card);
       } else {
-        const placeholder = document.createElement("p");
-        placeholder.className = "week-empty";
+        const placeholder = weekEmptyTemplate.content.firstElementChild.cloneNode(true);
         placeholder.textContent = describeEmptyMeal(options[type], quantities, estimate);
         slot.append(placeholder);
       }

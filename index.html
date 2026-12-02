@@ -185,29 +185,30 @@
       Браузер не смог сохранить или восстановить данные.
     </p>
 
-    <section class="week-menu" id="weekly-menu" aria-labelledby="week-menu-heading">
-      <header class="menu-header">
-        <h2 id="week-menu-heading">Меню на неделю</h2>
+    <section class="week-menu mt-12 scroll-mt-4 border-t border-outline-variant pt-6 md:mt-14 md:pt-8 lg:mt-16 lg:pt-10 xl:mt-18" id="weekly-menu" aria-labelledby="week-menu-heading">
+      <header class="menu-header mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <h2 class="text-headline text-on-surface" id="week-menu-heading">Меню на неделю</h2>
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
             focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
             disabled:text-on-surface-variant border-primary bg-primary text-on-primary enabled:hover:bg-primary/90" id="generate-menu" type="button">Подобрать меню</button>
       </header>
 
-      <div class="week-overview" aria-live="polite">
-        <div>
-          <p class="week-stat-label">Приёмы пищи</p>
-          <p class="week-stat-value" id="week-filled"></p>
+      <div class="week-overview mb-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]
+          gap-x-6 gap-y-4 rounded-xl border border-outline-variant bg-surface-container p-4 text-on-surface wrap-anywhere" aria-live="polite">
+        <div class="grid content-start gap-2">
+          <p class="week-stat-label text-label text-on-surface-variant">Приёмы пищи</p>
+          <p class="week-stat-value text-title font-bold tabular-nums" id="week-filled"></p>
         </div>
-        <div>
-          <p class="week-stat-label">Стоимость недели</p>
-          <p class="week-stat-value" id="week-cost"></p>
-          <p class="week-price-note" id="week-price-note" hidden></p>
-          <p class="[&.field-error]:text-label [&.field-error]:font-normal [&.field-error]:text-error" id="week-budget" hidden></p>
+        <div class="grid content-start gap-2">
+          <p class="week-stat-label text-label text-on-surface-variant">Стоимость недели</p>
+          <p class="week-stat-value text-title font-bold tabular-nums" id="week-cost"></p>
+          <p class="week-price-note text-label font-normal text-on-surface-variant" id="week-price-note" hidden></p>
+          <p class="text-label [&.field-error]:font-normal [&.field-error]:text-error" id="week-budget" hidden></p>
         </div>
       </div>
 
-      <div class="week-grid" id="week-grid"></div>
+      <div class="week-grid grid gap-4" id="week-grid"></div>
     </section>
 
     <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
@@ -401,11 +402,13 @@
     </section>
   </main>
 
-  <dialog class="meal-editor" id="meal-editor" aria-labelledby="meal-editor-heading"
+  <dialog class="meal-editor m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overflow-auto
+      rounded-2xl border border-outline-variant bg-surface-container p-4 text-on-surface
+      shadow-level-2 backdrop:bg-scrim/50 sm:p-6" id="meal-editor" aria-labelledby="meal-editor-heading"
           aria-describedby="meal-editor-context">
-    <form id="meal-editor-form">
-      <h2 id="meal-editor-heading">Выбрать блюдо</h2>
-      <p id="meal-editor-context"></p>
+    <form class="flex flex-col gap-4" id="meal-editor-form">
+      <h2 class="text-headline" id="meal-editor-heading">Выбрать блюдо</h2>
+      <p class="text-body text-on-surface-variant" id="meal-editor-context"></p>
       <div class="field min-w-0">
         <label class="mb-2 block text-label" for="meal-editor-recipe">Блюдо из каталога</label>
         <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
@@ -433,9 +436,11 @@
     </form>
   </dialog>
 
-  <dialog class="purchase-editor" id="purchase-editor" aria-labelledby="purchase-editor-heading">
+  <dialog class="purchase-editor m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overflow-auto
+      rounded-2xl border border-outline-variant bg-surface-container p-4 text-on-surface
+      shadow-level-2 backdrop:bg-scrim/50 sm:p-6" id="purchase-editor" aria-labelledby="purchase-editor-heading">
     <form id="purchase-editor-form" autocomplete="off">
-      <h2 id="purchase-editor-heading"></h2>
+      <h2 class="text-headline" id="purchase-editor-heading"></h2>
       <p class="entry-amount" id="purchase-editor-product" hidden></p>
       <fieldset id="purchase-manual-fields">
         <div class="field min-w-0">
@@ -492,10 +497,12 @@
     </form>
   </dialog>
 
-  <dialog class="price-editor" id="price-editor" aria-labelledby="price-editor-heading"
+  <dialog class="price-editor m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overflow-auto
+      rounded-2xl border border-outline-variant bg-surface-container p-4 text-on-surface
+      shadow-level-2 backdrop:bg-scrim/50 sm:p-6" id="price-editor" aria-labelledby="price-editor-heading"
           aria-describedby="price-editor-product">
     <form id="price-editor-form" autocomplete="off" novalidate>
-      <h2 id="price-editor-heading"></h2>
+      <h2 class="text-headline" id="price-editor-heading"></h2>
       <p id="price-editor-product"></p>
       <div class="field min-w-0">
         <label class="mb-2 block text-label" for="offer-store">Магазин</label>
@@ -571,12 +578,32 @@
     </label>
   </template>
 
+  <template id="week-day-template">
+    <section class="week-day grid min-w-0 gap-4 rounded-xl border border-outline-variant
+        bg-surface-container-lowest p-4 text-on-surface min-[58rem]:grid-cols-[minmax(8.5rem,0.6fr)_repeat(3,minmax(0,1fr))]
+        min-[58rem]:items-start">
+      <h3 class="m-0 text-title font-semibold text-primary"></h3>
+    </section>
+  </template>
+
+  <template id="week-meal-template">
+    <div class="week-meal min-w-0 [&>.recipe]:min-w-0 [&>.recipe]:rounded-lg [&>.recipe]:border
+        [&>.recipe]:border-outline-variant [&>.recipe]:bg-surface">
+      <h4 class="mt-0 mb-2 text-label text-on-surface"></h4>
+    </div>
+  </template>
+
+  <template id="week-empty-template">
+    <p class="week-empty rounded-lg border border-dashed border-outline bg-surface p-2 text-label
+        font-normal text-on-surface-variant wrap-anywhere"></p>
+  </template>
+
   <template id="meal-edit-template">
     <button class="button meal-edit min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans text-label
         wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
         focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
         disabled:text-on-surface-variant border-outline bg-surface-container-lowest text-primary
-        enabled:hover:border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container" type="button"></button>
+        enabled:hover:border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container mt-2" type="button"></button>
   </template>
 
   <template id="price-offer-template">
