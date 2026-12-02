@@ -10,7 +10,44 @@
     @import "tailwindcss/theme.css" layer(theme);
     @import "tailwindcss/utilities.css" layer(utilities);
 
-    @theme { }
+    @theme {
+      --color-primary: #386A20;
+      --color-on-primary: #FFFFFF;
+      --color-primary-container: #C3ECA9;
+      --color-on-primary-container: #102006;
+      --color-surface: #F8FAF4;
+      --color-surface-container-lowest: #FFFFFF;
+      --color-surface-container: #EDF2E8;
+      --color-on-surface: #1A2117;
+      --color-on-surface-variant: #434D3F;
+      --color-outline: #6C7767;
+      --color-outline-variant: #C4CDBE;
+      --color-error: #A12822;
+      --color-scrim: #000000;
+
+      --font-sans: system-ui, sans-serif;
+      --text-display: clamp(2.25rem, 5vw, 3.75rem);
+      --text-display--line-height: 1.1;
+      --text-display--letter-spacing: -0.035em;
+      --text-display--font-weight: 400;
+      --text-headline: clamp(1.375rem, 2.4vw, 1.75rem);
+      --text-headline--line-height: 1.2;
+      --text-title: 1.25rem;
+      --text-title--line-height: 1.4;
+      --text-body: 1rem;
+      --text-body--line-height: 1.5;
+      --text-label: 0.875rem;
+      --text-label--line-height: 1.4;
+      --text-label--font-weight: 600;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-2xl: 28px;
+      --shadow-level-1: 0 1px 2px rgb(0 0 0 / 14%), 0 1px 3px 1px rgb(0 0 0 / 8%);
+      --shadow-level-2: 0 2px 6px 2px rgb(0 0 0 / 15%), 0 1px 2px rgb(0 0 0 / 20%);
+    }
   </style>
   <script src="recipes.js" defer></script>
   <script src="prices.js" defer></script>
@@ -21,12 +58,19 @@
   <script src="delivery.js" defer></script>
   <script src="price-comparison.js" defer></script>
 </head>
-<body>
-  <header class="site-header">
-    <div class="layout brand">
-      <span class="brand-mark" aria-hidden="true"></span>
+<body class="m-0 bg-surface font-sans">
+  <header class="site-header border-b border-outline-variant bg-surface-container text-on-surface">
+    <div class="layout brand mx-auto flex min-h-18 w-[calc(100%-2rem)] max-w-[70rem] items-center gap-2
+                text-title font-bold tracking-tight md:w-[calc(100%-4rem)]">
+      <span class="brand-mark rounded-lg bg-primary before:border-2 before:border-on-primary
+                   after:border after:border-primary-container" aria-hidden="true"></span>
       MealSmart
-      <nav class="site-nav" aria-label="Разделы">
+      <nav class="site-nav ms-auto flex flex-wrap justify-end tracking-normal
+                  [&>a]:inline-flex [&>a]:min-h-11 [&>a]:min-w-11 [&>a]:items-center [&>a]:rounded-md
+                  [&>a]:px-2 [&>a]:py-2 [&>a]:text-label [&>a]:text-primary [&>a]:no-underline
+                  [&>a]:hover:bg-primary-container [&>a]:hover:text-on-primary-container [&>a]:hover:underline
+                  [&>a]:focus-visible:outline-2 [&>a]:focus-visible:outline-offset-2 [&>a]:focus-visible:outline-primary"
+           aria-label="Разделы">
         <a class="section-link" href="#weekly-menu">Меню</a>
         <a class="section-link" href="#shopping">Покупки</a>
         <a class="section-link" href="#prices">Цены</a>
@@ -35,10 +79,11 @@
     </div>
   </header>
 
-  <main class="layout">
-    <div class="page-heading">
-      <h1>Настройки питания</h1>
-      <p>Отметьте продукты по вкусу и задайте параметры на неделю.</p>
+  <main class="layout mx-auto w-[calc(100%-2rem)] max-w-[70rem] pt-8 pb-10
+               md:w-[calc(100%-4rem)] md:pt-10 lg:pt-12 xl:pt-14">
+    <div class="page-heading mb-6 flex flex-col gap-4 md:mb-8 lg:mb-10">
+      <h1 class="text-display text-on-surface">Настройки питания</h1>
+      <p class="text-body text-on-surface-variant">Отметьте продукты по вкусу и задайте параметры на неделю.</p>
     </div>
 
     <div class="settings">
