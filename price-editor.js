@@ -105,12 +105,11 @@ function showPriceCatalogStatus(message) {
   priceCatalogStatus.hidden = !message;
 }
 
+const priceCatalogLinkTemplate = document.querySelector("#price-catalog-link-template");
+
 function createStoreCatalogLink(store, label) {
-  const link = document.createElement("a");
-  link.className = "section-link";
+  const link = priceCatalogLinkTemplate.content.firstElementChild.cloneNode(true);
   link.href = store.catalogUrl;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
   link.textContent = label;
   return link;
 }

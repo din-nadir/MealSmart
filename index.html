@@ -296,8 +296,8 @@
     </section>
 
     <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8" id="prices" aria-labelledby="prices-heading">
-      <header class="workspace-heading">
+        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 grid scroll-mt-4 gap-4" id="prices" aria-labelledby="prices-heading">
+      <header class="workspace-heading flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 class="m-0 text-headline" id="prices-heading">Каталог цен</h2>
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
@@ -305,7 +305,8 @@
             disabled:text-on-surface-variant border-primary bg-primary text-on-primary enabled:hover:bg-primary/90" id="add-price-offer" type="button">Добавить предложение</button>
       </header>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-catalog-label"></p>
-      <div class="entry-form price-filters">
+      <div class="entry-form price-filters grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-end
+          gap-4">
         <div class="field min-w-0">
           <label class="mb-2 block text-label" for="price-city">Город</label>
           <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
@@ -332,39 +333,42 @@
         </div>
       </div>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-offers-empty" hidden>Для этого продукта здесь пока нет предложений.</p>
-      <ul class="entry-list" id="price-offers"></ul>
+      <ul class="entry-list m-0 list-none p-0 empty:hidden" id="price-offers"></ul>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-catalog-status" role="status" hidden></p>
-      <div class="price-catalog-links">
+      <div class="price-catalog-links grid gap-2 border-t border-outline-variant pt-4">
         <p>Проверьте город, цены и наличие на сайте магазина.</p>
-        <nav class="actions" id="store-catalog-links" aria-label="Официальные каталоги магазинов"></nav>
+        <nav class="actions flex flex-wrap items-center gap-2" id="store-catalog-links" aria-label="Официальные каталоги магазинов"></nav>
       </div>
     </section>
 
     <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8" id="price-comparison" aria-labelledby="price-comparison-heading">
-      <header class="workspace-heading">
+        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 grid scroll-mt-4 gap-4" id="price-comparison" aria-labelledby="price-comparison-heading">
+      <header class="workspace-heading flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 class="m-0 text-headline" id="price-comparison-heading">Сравнение корзин по магазинам</h2>
-        <a class="section-link" href="#price-city">Изменить город</a>
+        <a class="section-link inline-flex min-h-11 min-w-11 max-w-full items-center rounded-md px-2 py-2 text-label
+            text-primary wrap-anywhere hover:bg-primary-container hover:text-on-primary-container hover:underline
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary no-underline" href="#price-city">Изменить город</a>
       </header>
-      <p class="entry-amount" id="basket-city"></p>
-      <fieldset class="basket-delivery-settings">
+      <p class="entry-amount text-body text-on-surface-variant" id="basket-city"></p>
+      <fieldset class="basket-delivery-settings min-w-0">
         <legend class="mb-2 p-0 text-label">Доставка</legend>
-        <p class="entry-amount" id="delivery-no-city" hidden>Выберите город, чтобы указать доставку.</p>
-        <div class="basket-stores" id="delivery-stores"></div>
+        <p class="entry-amount text-body text-on-surface-variant" id="delivery-no-city" hidden>Выберите город, чтобы указать доставку.</p>
+        <div class="basket-stores [&:not([hidden])]:grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))]
+            gap-4" id="delivery-stores"></div>
       </fieldset>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="basket-summary" role="status"></p>
-      <p class="entry-amount" id="basket-delivery-summary" role="status" hidden></p>
-      <p class="entry-amount" id="basket-budget-note" hidden>Бюджет на неделю не задан.</p>
-      <div class="basket-stores" id="basket-stores"></div>
-      <section class="multi-store-basket" id="multi-store-basket" aria-labelledby="multi-store-heading" hidden>
-        <h3 id="multi-store-heading">Покупка в нескольких магазинах</h3>
-        <p class="entry-amount">Магазины выбираются по стоимости всех нужных упаковок каждого товара.</p>
-        <p class="basket-store-total" hidden></p>
-        <p class="entry-amount" id="multi-store-note" hidden></p>
-        <p class="entry-amount basket-store-unavailable" hidden></p>
-        <p class="entry-amount basket-store-missing" hidden></p>
-        <div class="basket-checkout"></div>
-        <div class="basket-stores" id="multi-store-groups"></div>
+      <p class="entry-amount text-body text-on-surface-variant" id="basket-delivery-summary" role="status" hidden></p>
+      <p class="entry-amount text-body text-on-surface-variant" id="basket-budget-note" hidden>Бюджет на неделю не задан.</p>
+      <div class="basket-stores grid empty:hidden grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4" id="basket-stores"></div>
+      <section class="multi-store-basket [&:not([hidden])]:grid gap-4 border-t border-outline-variant pt-4" id="multi-store-basket" aria-labelledby="multi-store-heading" hidden>
+        <h3 class="m-0 text-title font-semibold text-on-surface" id="multi-store-heading">Покупка в нескольких магазинах</h3>
+        <p class="entry-amount text-body text-on-surface-variant">Магазины выбираются по стоимости всех нужных упаковок каждого товара.</p>
+        <p class="basket-store-total text-title font-bold tabular-nums" hidden></p>
+        <p class="entry-amount text-body text-on-surface-variant" id="multi-store-note" hidden></p>
+        <p class="entry-amount basket-store-unavailable text-body text-on-surface-variant" hidden></p>
+        <p class="entry-amount basket-store-missing text-body text-on-surface-variant" hidden></p>
+        <div class="basket-checkout grid gap-2 border-t border-outline-variant pt-2 empty:hidden"></div>
+        <div class="basket-stores grid empty:hidden grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4" id="multi-store-groups"></div>
       </section>
     </section>
 
@@ -504,9 +508,9 @@
       rounded-2xl border border-outline-variant bg-surface-container p-4 text-on-surface
       shadow-level-2 backdrop:bg-scrim/50 sm:p-6" id="price-editor" aria-labelledby="price-editor-heading"
           aria-describedby="price-editor-product">
-    <form id="price-editor-form" autocomplete="off" novalidate>
+    <form class="flex flex-col gap-4" id="price-editor-form" autocomplete="off" novalidate>
       <h2 class="text-headline" id="price-editor-heading"></h2>
-      <p id="price-editor-product"></p>
+      <p class="text-body text-on-surface-variant" id="price-editor-product"></p>
       <div class="field min-w-0">
         <label class="mb-2 block text-label" for="offer-store">Магазин</label>
         <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
@@ -556,7 +560,7 @@
             disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="offer-source" type="text">
       </div>
       <p class="field-error mt-2 text-label font-normal text-error" id="offer-error" role="alert" hidden></p>
-      <div class="actions">
+      <div class="actions flex flex-wrap items-center gap-2">
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
             focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
@@ -609,14 +613,42 @@
         enabled:hover:border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container mt-2" type="button"></button>
   </template>
 
-  <template id="price-offer-template">
-    <li class="entry-row">
-      <div class="entry-details">
-        <strong class="entry-name"></strong>
-        <p class="entry-amount"></p>
-        <p class="entry-amount price-offer-details"></p>
+  <template id="price-catalog-link-template">
+    <a class="section-link inline-flex min-h-11 min-w-11 max-w-full items-center rounded-md px-2 py-2 text-label
+        text-primary wrap-anywhere hover:bg-primary-container hover:text-on-primary-container hover:underline
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary underline" target="_blank" rel="noopener noreferrer"></a>
+  </template>
+
+  <template id="basket-product-template">
+    <li class="entry-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-outline-variant
+        py-4">
+      <div class="entry-details min-w-0 wrap-anywhere">
+        <strong></strong>
+        <p class="entry-amount text-body text-on-surface-variant"></p>
+        <p class="entry-amount price-offer-details text-body text-on-surface-variant flex flex-wrap items-center
+            gap-x-2 wrap-anywhere"></p>
       </div>
-      <div class="actions">
+    </li>
+  </template>
+
+  <template id="multi-store-group-template">
+    <section class="basket-store min-w-0 rounded-lg border border-outline-variant bg-surface-container p-4
+        wrap-anywhere">
+      <h4 class="m-0 text-title font-semibold text-primary"></h4>
+      <ul class="entry-list m-0 list-none p-0"></ul>
+    </section>
+  </template>
+
+  <template id="price-offer-template">
+    <li class="entry-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-outline-variant
+        py-4">
+      <div class="entry-details min-w-0 wrap-anywhere">
+        <strong class="entry-name"></strong>
+        <p class="entry-amount text-body text-on-surface-variant"></p>
+        <p class="entry-amount price-offer-details text-body text-on-surface-variant flex flex-wrap items-center
+            gap-x-2 wrap-anywhere"></p>
+      </div>
+      <div class="actions flex flex-wrap items-center gap-2">
         <button class="button entry-edit min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
             focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
@@ -632,26 +664,28 @@
   </template>
 
   <template id="store-basket-template">
-    <section class="basket-store">
-      <h3></h3>
-      <p class="basket-store-total" hidden></p>
-      <p class="entry-amount basket-store-note"></p>
-      <p class="entry-amount basket-store-unavailable" hidden></p>
-      <p class="entry-amount basket-store-missing" hidden></p>
-      <div class="basket-checkout"></div>
+    <section class="basket-store min-w-0 rounded-lg border border-outline-variant bg-surface-container p-4
+        wrap-anywhere grid content-start gap-2">
+      <h3 class="m-0 text-title font-semibold text-primary"></h3>
+      <p class="basket-store-total text-title font-bold tabular-nums" hidden></p>
+      <p class="entry-amount basket-store-note text-body text-on-surface-variant"></p>
+      <p class="entry-amount basket-store-unavailable text-body text-on-surface-variant" hidden></p>
+      <p class="entry-amount basket-store-missing text-body text-on-surface-variant" hidden></p>
+      <div class="basket-checkout grid gap-2 border-t border-outline-variant pt-2 empty:hidden"></div>
       <details class="more-products [&[open]>summary]:mb-2" hidden>
         <summary class="min-h-11 min-w-11 cursor-pointer py-2 text-label text-primary hover:underline
             focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Упаковки и цены</summary>
-        <ul class="entry-list"></ul>
+        <ul class="entry-list m-0 list-none p-0"></ul>
       </details>
     </section>
   </template>
 
   <template id="delivery-store-template">
-    <fieldset class="basket-store delivery-store">
-      <legend class="mb-2 p-0 text-label"></legend>
-      <div class="delivery-fields">
-        <div class="field min-w-0">
+    <fieldset class="basket-store delivery-store min-w-0 rounded-lg border border-outline-variant
+        bg-surface-container p-4 wrap-anywhere m-0">
+      <legend class="m-0 px-2 text-label text-primary"></legend>
+      <div class="delivery-fields grid justify-items-start gap-2">
+        <div class="field min-w-0 w-full">
           <label class="mb-2 block text-label">Стоимость доставки, ₸</label>
           <input class="delivery-fee min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest
               px-4 py-2 font-sans text-body text-on-surface placeholder:text-on-surface-variant
@@ -673,10 +707,10 @@
   </template>
 
   <template id="basket-checkout-template">
-    <p class="entry-amount basket-delivery"></p>
-    <p class="basket-final-total"></p>
-    <p class="entry-amount basket-total-difference" hidden></p>
-    <p class="entry-amount basket-budget" hidden></p>
+    <p class="entry-amount basket-delivery text-body text-on-surface-variant"></p>
+    <p class="basket-final-total text-title font-bold tabular-nums"></p>
+    <p class="entry-amount basket-total-difference text-body text-on-surface-variant" hidden></p>
+    <p class="entry-amount basket-budget text-body text-on-surface-variant" hidden></p>
   </template>
 
   <template id="pantry-row-template">

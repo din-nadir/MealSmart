@@ -124,25 +124,19 @@ function assessBasketCheckout(basket, city, stores) {
   return { ...basket, hasDeliveryStores, missingDelivery, delivery, total };
 }
 
+const basketProductTemplate = document.querySelector("#basket-product-template");
+const multiStoreGroupTemplate = document.querySelector("#multi-store-group-template");
+
 function createBasketRow({ entry, offer, packages, cost }) {
-  const row = document.createElement("li");
-  row.className = "entry-row";
-  const details = document.createElement("div");
-  details.className = "entry-details";
-  const name = document.createElement("strong");
-  name.textContent = entry.name;
-  const calculation = document.createElement("p");
-  calculation.className = "entry-amount";
+  const row = basketProductTemplate.content.firstElementChild.cloneNode(true);
+  const [calculation, source] = row.querySelectorAll(".entry-amount");
+  row.querySelector("strong").textContent = entry.name;
   const quantity = formatProductAmount(entry.quantity, entry.unit);
   const packageSize = formatProductAmount(offer.packageSize, offer.unit);
   const packagePrice = formatProductAmount(offer.priceKzt, "₸");
   const rowPrice = formatProductAmount(cost, "₸");
   calculation.textContent = `К покупке ${quantity} · ${formatProductAmount(packages, "уп.")} по ${packageSize} · ${packagePrice} за упаковку = ${rowPrice}`;
-  const source = document.createElement("p");
-  source.className = "entry-amount price-offer-details";
   renderPriceOfferDetails(source, offer);
-  details.append(name, calculation, source);
-  row.append(details);
   return row;
 }
 
@@ -261,15 +255,10 @@ function renderMultiStoreBasket(basket, minimum, minimumTotal) {
     if (!rows.length) {
       continue;
     }
-    const group = document.createElement("section");
-    group.className = "basket-store";
+    const group = multiStoreGroupTemplate.content.firstElementChild.cloneNode(true);
     group.dataset.store = store.id;
-    const heading = document.createElement("h4");
-    heading.textContent = store.name;
-    const list = document.createElement("ul");
-    list.className = "entry-list";
-    list.append(...rows.map(createBasketRow));
-    group.append(heading, list);
+    group.querySelector("h4").textContent = store.name;
+    group.querySelector(".entry-list").append(...rows.map(createBasketRow));
     multiStoreGroups.append(group);
   }
 }
