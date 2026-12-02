@@ -185,7 +185,8 @@
       Браузер не смог сохранить или восстановить данные.
     </p>
 
-    <section class="week-menu mt-12 scroll-mt-4 border-t border-outline-variant pt-6 md:mt-14 md:pt-8 lg:mt-16 lg:pt-10 xl:mt-18" id="weekly-menu" aria-labelledby="week-menu-heading">
+    <section class="week-menu mt-12 scroll-mt-4 border-t border-outline-variant pt-6 md:mt-14 md:pt-8 lg:mt-16
+        lg:pt-10 xl:mt-18" id="weekly-menu" aria-labelledby="week-menu-heading">
       <header class="menu-header mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <h2 class="text-headline text-on-surface" id="week-menu-heading">Меню на неделю</h2>
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
@@ -212,10 +213,11 @@
     </section>
 
     <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8" id="pantry" aria-labelledby="pantry-heading">
+        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 scroll-mt-4" id="pantry" aria-labelledby="pantry-heading">
       <h2 class="m-0 text-headline mb-6" id="pantry-heading">Мои запасы</h2>
-      <form class="entry-form" id="pantry-form" autocomplete="off">
-        <div class="field min-w-0">
+      <form class="entry-form grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-end
+          justify-items-start gap-4" id="pantry-form" autocomplete="off">
+        <div class="field min-w-0 w-full">
           <label class="mb-2 block text-label" for="pantry-product">Продукт</label>
           <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
               after:size-2 after:-translate-y-3/4 after:rotate-45 after:border-r-2 after:border-b-2
@@ -229,7 +231,7 @@
             </select>
           </div>
         </div>
-        <div class="field min-w-0">
+        <div class="field min-w-0 w-full">
           <label class="mb-2 block text-label" for="pantry-quantity" id="pantry-quantity-label">Количество</label>
           <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
               font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
@@ -244,7 +246,7 @@
           <input class="size-4 shrink-0 accent-primary" id="pantry-available" type="checkbox" checked>
           <span>В наличии</span>
         </label>
-        <div class="actions">
+        <div class="actions flex flex-wrap items-center gap-2">
           <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
               text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
               focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
@@ -259,14 +261,14 @@
         </div>
       </form>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="pantry-empty">Добавьте продукты, которые есть дома.</p>
-      <ul class="entry-list" id="pantry-list"></ul>
+      <ul class="entry-list m-0 list-none p-0 [&:not(:empty)]:mt-4" id="pantry-list"></ul>
     </section>
 
     <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8" id="shopping" aria-labelledby="shopping-heading">
-      <header class="workspace-heading">
+        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 scroll-mt-4" id="shopping" aria-labelledby="shopping-heading">
+      <header class="workspace-heading mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 class="m-0 text-headline" id="shopping-heading">Список покупок</h2>
-        <div class="actions">
+        <div class="actions flex flex-wrap items-center gap-2">
           <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
               text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
               focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
@@ -281,14 +283,15 @@
         </div>
       </header>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="shopping-menu-note" role="status"></p>
-      <div class="shopping-groups" id="shopping-groups"></div>
+      <div class="shopping-groups grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4
+          [&:not(:empty)]:mt-4" id="shopping-groups"></div>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="copy-shopping-status" role="status" hidden></p>
-      <div class="field min-w-0" id="copy-shopping-fallback" hidden>
+      <div class="field min-w-0 mt-4" id="copy-shopping-fallback" hidden>
         <label class="mb-2 block text-label" for="shopping-text">Текст для ручного копирования</label>
         <textarea class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
             font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
             focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-            disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="shopping-text" rows="6" readonly></textarea>
+            disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100 resize-y" id="shopping-text" rows="6" readonly></textarea>
       </div>
     </section>
 
@@ -439,10 +442,10 @@
   <dialog class="purchase-editor m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overflow-auto
       rounded-2xl border border-outline-variant bg-surface-container p-4 text-on-surface
       shadow-level-2 backdrop:bg-scrim/50 sm:p-6" id="purchase-editor" aria-labelledby="purchase-editor-heading">
-    <form id="purchase-editor-form" autocomplete="off">
+    <form class="flex flex-col gap-4" id="purchase-editor-form" autocomplete="off">
       <h2 class="text-headline" id="purchase-editor-heading"></h2>
-      <p class="entry-amount" id="purchase-editor-product" hidden></p>
-      <fieldset id="purchase-manual-fields">
+      <p class="entry-amount text-body text-on-surface-variant" id="purchase-editor-product" hidden></p>
+      <fieldset class="gap-4 [&:not([hidden])]:grid" id="purchase-manual-fields">
         <div class="field min-w-0">
           <label class="mb-2 block text-label" for="purchase-name">Название</label>
           <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
@@ -483,7 +486,7 @@
             disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="purchase-quantity" type="number" min="0" step="any" required>
         <p class="field-error mt-2 text-label font-normal text-error" id="purchase-quantity-error" role="alert" hidden>Введите число больше нуля.</p>
       </div>
-      <div class="actions">
+      <div class="actions flex flex-wrap items-center gap-2">
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
             focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
@@ -677,12 +680,13 @@
   </template>
 
   <template id="pantry-row-template">
-    <li class="entry-row">
-      <div class="entry-details">
+    <li class="entry-row flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-outline-variant
+        py-4">
+      <div class="entry-details min-w-0 wrap-anywhere">
         <strong class="entry-name"></strong>
-        <p class="entry-amount"></p>
+        <p class="entry-amount text-body text-on-surface-variant"></p>
       </div>
-      <div class="actions">
+      <div class="actions flex flex-wrap items-center gap-2">
         <label class="product-choice flex min-h-11 min-w-11 max-w-full cursor-pointer items-center gap-2 rounded-lg
             border border-outline px-4 py-2 text-label text-on-surface hover:border-primary
             has-checked:border-primary has-checked:bg-primary-container has-checked:text-on-primary-container
@@ -705,14 +709,23 @@
     </li>
   </template>
 
+  <template id="shopping-group-template">
+    <section class="min-w-0 rounded-lg border border-outline-variant bg-surface-container p-4 wrap-anywhere">
+      <h3 class="m-0 text-title font-semibold text-primary"></h3>
+      <ul class="entry-list m-0 list-none p-0 [&:not(:empty)]:mt-4"></ul>
+    </section>
+  </template>
+
   <template id="purchase-row-template">
-    <li class="entry-row">
-      <div class="entry-details">
+    <li class="entry-row [&.entry-row--bought_.entry-name]:text-on-surface-variant
+        [&.entry-row--bought_.entry-name]:line-through flex flex-wrap items-center justify-between gap-x-4 gap-y-2
+        border-t border-outline-variant py-4">
+      <div class="entry-details min-w-0 wrap-anywhere">
         <strong class="entry-name"></strong>
-        <p class="entry-amount"></p>
-        <p class="entry-amount purchase-note" hidden></p>
+        <p class="entry-amount text-body text-on-surface-variant"></p>
+        <p class="entry-amount purchase-note text-body text-on-surface-variant" hidden></p>
       </div>
-      <div class="actions">
+      <div class="actions flex flex-wrap items-center gap-2">
         <label class="product-choice flex min-h-11 min-w-11 max-w-full cursor-pointer items-center gap-2 rounded-lg
             border border-outline px-4 py-2 text-label text-on-surface hover:border-primary
             has-checked:border-primary has-checked:bg-primary-container has-checked:text-on-primary-container

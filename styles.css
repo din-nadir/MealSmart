@@ -248,19 +248,17 @@ summary:where(:not(.more-products > summary)):focus-visible {
   color: var(--muted);
 }
 
-.purchase-editor .field,
-.purchase-editor .actions,
 .price-editor .field,
 .price-editor .actions {
   margin-top: 1rem;
 }
 
-.workspace-section {
+.workspace-section:where(:not(#pantry, #shopping)) {
   margin-top: 1.25rem;
   scroll-margin-top: 1rem;
 }
 
-.workspace-heading {
+.workspace-heading:where(:not(#shopping > .workspace-heading)) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -273,7 +271,7 @@ summary:where(:not(.more-products > summary)):focus-visible {
   margin: 0;
 }
 
-.entry-form {
+.entry-form:where(:not(#pantry-form)) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   align-items: end;
@@ -281,24 +279,24 @@ summary:where(:not(.more-products > summary)):focus-visible {
   gap: 0.75rem;
 }
 
-.entry-form > .field {
+.entry-form:where(:not(#pantry-form)) > .field {
   width: 100%;
 }
 
-.actions {
+.actions:where(:not(#pantry *, #shopping *, #purchase-editor *)) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
 
-.entry-list {
+.entry-list:where(:not(#pantry *, #shopping *, #purchase-editor *)) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.entry-row {
+.entry-row:where(:not(#pantry *, #shopping *, #purchase-editor *)) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -308,16 +306,16 @@ summary:where(:not(.more-products > summary)):focus-visible {
   border-top: 1px solid var(--border);
 }
 
-.entry-list:not(:empty) {
+.entry-list:not(:empty):where(:not(#pantry *, #shopping *, #purchase-editor *)) {
   margin-top: 1rem;
 }
 
-.entry-details {
+.entry-details:where(:not(#pantry *, #shopping *, #purchase-editor *)) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.entry-amount {
+.entry-amount:where(:not(#pantry *, #shopping *, #purchase-editor *)) {
   color: var(--muted);
   font-size: 0.9375rem;
 }
@@ -344,14 +342,12 @@ summary:where(:not(.more-products > summary)):focus-visible {
   padding-top: 0.75rem;
 }
 
-.shopping-groups,
 .basket-stores:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 1rem;
 }
 
-.shopping-groups > section,
 .basket-store {
   min-width: 0;
   padding: 0.85rem 1rem 0.25rem;
@@ -360,7 +356,6 @@ summary:where(:not(.more-products > summary)):focus-visible {
   overflow-wrap: anywhere;
 }
 
-.shopping-groups h3,
 .basket-store h3,
 .basket-store h4 {
   margin: 0;
@@ -368,7 +363,6 @@ summary:where(:not(.more-products > summary)):focus-visible {
   font-size: 1rem;
 }
 
-.shopping-groups:not(:empty),
 .basket-stores:not(:empty) {
   margin-top: 1rem;
 }
@@ -435,19 +429,6 @@ summary:where(:not(.more-products > summary)):focus-visible {
 .multi-store-basket h3 {
   margin: 0 0 0.35rem;
   font-size: 1.2rem;
-}
-
-.entry-row--bought .entry-name {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
-#copy-shopping-fallback {
-  margin-top: 0.75rem;
-}
-
-#shopping-text {
-  resize: vertical;
 }
 
 #pantry-recipe-list {

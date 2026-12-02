@@ -309,6 +309,8 @@ function renderShoppingEntry(entry) {
   return row;
 }
 
+const shoppingGroupTemplate = document.querySelector("#shopping-group-template");
+
 function renderShopping() {
   const calculated = calculatedShoppingEntries();
   shoppingMenuNote.hidden = calculated.length > 0;
@@ -322,13 +324,9 @@ function renderShopping() {
   groupedPurchases = groupShoppingEntries([...calculated, ...manualPurchases]);
   shoppingGroups.replaceChildren();
   for (const [category, entries] of groupedPurchases) {
-    const group = document.createElement("section");
-    const heading = document.createElement("h3");
-    const list = document.createElement("ul");
-    heading.textContent = category;
-    list.className = "entry-list";
-    list.append(...entries.map(renderShoppingEntry));
-    group.append(heading, list);
+    const group = shoppingGroupTemplate.content.firstElementChild.cloneNode(true);
+    group.querySelector("h3").textContent = category;
+    group.querySelector(".entry-list").append(...entries.map(renderShoppingEntry));
     shoppingGroups.append(group);
   }
   copyShoppingButton.disabled = groupedPurchases.length === 0;
