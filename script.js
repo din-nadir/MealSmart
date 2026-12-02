@@ -30,24 +30,21 @@ function writeSettings(key, settings) {
   }
 }
 
+const preferenceProductTemplate = document.querySelector("#preference-product-template");
+
 function renderProductChoices(container, savedProducts) {
   const initialProductCount = 12;
   const [initialList, additionalList] = container.querySelectorAll(".product-list");
   const selectedIds = new Set(Array.isArray(savedProducts) ? savedProducts : []);
 
   const choices = products.map((product, index) => {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    const text = document.createElement("span");
-
-    label.className = "product-choice";
-    input.type = "checkbox";
-    input.autocomplete = "off";
+    const label = preferenceProductTemplate.content.firstElementChild.cloneNode(true);
+    const input = label.querySelector("input");
+    const text = label.querySelector("span");
     input.value = product.id;
     input.checked = selectedIds.has(product.id);
     text.textContent = product.name;
 
-    label.append(input, text);
     const productList = index < initialProductCount ? initialList : additionalList;
     productList.append(label);
     return input;
@@ -131,6 +128,7 @@ const productsById = new Map(products.map((product) => [product.id, product]));
 const servingLabels = { one: "порция", few: "порции", many: "порций", other: "порции" };
 const servingPlural = new Intl.PluralRules("ru");
 const quantityFormat = new Intl.NumberFormat("ru");
+const mealEditTemplate = document.querySelector("#meal-edit-template");
 const recipeTemplate = document.querySelector("#recipe-template");
 const recipeLists = new Map(
   Array.from(document.querySelectorAll(".recipe-list[data-meal]"), (list) => [list.dataset.meal, list]),
@@ -299,9 +297,7 @@ function renderWeekMenu() {
         slot.append(placeholder);
       }
 
-      const editButton = document.createElement("button");
-      editButton.type = "button";
-      editButton.className = "button meal-edit";
+      const editButton = mealEditTemplate.content.firstElementChild.cloneNode(true);
       editButton.textContent = recipe ? "Заменить" : "Выбрать блюдо";
       editButton.setAttribute("aria-label", `${editButton.textContent} · ${day}, ${mealLabels[type]}`);
       editButton.addEventListener("click", () => openMealEditor(slotIndex));
