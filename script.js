@@ -309,7 +309,11 @@ function renderWeekMenu() {
 
 function focusInvalidWeekField() {
   const field = Object.values(numberFields).find((input) => !input.validity.valid);
-  field?.focus();
+  if (field?.closest("[hidden]")) {
+    location.hash = field.id;
+  } else {
+    field?.focus();
+  }
   return Boolean(field);
 }
 

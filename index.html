@@ -57,136 +57,221 @@
   <script src="price-editor.js" defer></script>
   <script src="delivery.js" defer></script>
   <script src="price-comparison.js" defer></script>
+  <script src="home.js" defer></script>
+  <script src="navigation.js" defer></script>
 </head>
-<body class="m-0 bg-surface font-sans text-body text-on-surface">
-  <header class="site-header border-b border-outline-variant bg-surface-container text-on-surface">
-    <div class="layout brand mx-auto flex min-h-18 w-[calc(100%-2rem)] max-w-[70rem] items-center gap-2
-                text-title font-bold tracking-tight md:w-[calc(100%-4rem)]">
-      <span class="brand-mark rounded-lg bg-primary before:border-2 before:border-on-primary
+<body class="m-0 min-h-dvh bg-surface font-sans text-body text-on-surface lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+  <header class="site-header min-w-0 border-b border-outline-variant bg-surface-container text-on-surface
+                 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:self-start lg:border-e lg:border-b-0">
+    <div class="layout brand flex min-h-18 items-center gap-2 px-4 text-title font-bold tracking-tight lg:px-6">
+      <span class="brand-mark shrink-0 rounded-lg bg-primary before:border-2 before:border-on-primary
                    after:border after:border-primary-container" aria-hidden="true"></span>
       MealSmart
-      <nav class="site-nav ms-auto flex flex-wrap justify-end tracking-normal
-                  [&>a]:inline-flex [&>a]:min-h-11 [&>a]:min-w-11 [&>a]:items-center [&>a]:rounded-md
-                  [&>a]:px-2 [&>a]:py-2 [&>a]:text-label [&>a]:text-primary [&>a]:no-underline
-                  [&>a]:hover:bg-primary-container [&>a]:hover:text-on-primary-container [&>a]:hover:underline
-                  [&>a]:focus-visible:outline-2 [&>a]:focus-visible:outline-offset-2 [&>a]:focus-visible:outline-primary"
-           aria-label="Разделы">
-        <a class="section-link" href="#weekly-menu">Меню</a>
-        <a class="section-link" href="#shopping">Покупки</a>
-        <a class="section-link" href="#prices">Цены</a>
-        <a class="section-link" href="#catalog">Рецепты</a>
-      </nav>
+      <button class="ms-auto min-h-11 min-w-11 rounded-lg border border-outline px-2 text-label text-primary
+                     hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              id="navigation-toggle" type="button" aria-controls="app-navigation" aria-expanded="false" hidden>Разделы</button>
     </div>
+    <nav class="site-nav px-2 pb-4 lg:px-4" id="app-navigation" aria-label="Разделы MealSmart">
+      <ul class="m-0 grid list-none gap-2 p-0 md:grid-cols-2 lg:grid-cols-1">
+        <li><a class="section-link flex min-h-12 min-w-11 items-center gap-2 rounded-2xl px-4 py-2 text-label
+                      text-on-surface-variant no-underline hover:bg-surface-container-lowest
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+                      aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container" href="#home">
+          <svg class="size-6 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg> Главная
+        </a></li>
+        <li><a class="section-link flex min-h-12 min-w-11 items-center gap-2 rounded-2xl px-4 py-2 text-label
+                      text-on-surface-variant no-underline hover:bg-surface-container-lowest
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+                      aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container" href="#weekly-menu">
+          <svg class="size-6 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4m8-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg> Меню на неделю
+        </a></li>
+        <li><a class="section-link flex min-h-12 min-w-11 items-center gap-2 rounded-2xl px-4 py-2 text-label
+                      text-on-surface-variant no-underline hover:bg-surface-container-lowest
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+                      aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container" href="#recipes-panel">
+          <svg class="size-6 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-2-6-3-9-2v15c3-1 7 0 9 2 2-2 6-3 9-2V4c-3-1-7 0-9 2v15"/></svg> Рецепты
+        </a></li>
+        <li><a class="section-link flex min-h-12 min-w-11 items-center gap-2 rounded-2xl px-4 py-2 text-label
+                      text-on-surface-variant no-underline hover:bg-surface-container-lowest
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+                      aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container" href="#pantry">
+          <svg class="size-6 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v12H4zm-1-6h18v6H3zm7 10h4"/></svg> Домашние запасы
+        </a></li>
+        <li><a class="section-link flex min-h-12 min-w-11 items-center gap-2 rounded-2xl px-4 py-2 text-label
+                      text-on-surface-variant no-underline hover:bg-surface-container-lowest
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+                      aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container" href="#shopping">
+          <svg class="size-6 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16l-2 13H6zM8 8l3-5m5 5l-3-5m-4 9v5m6-5v5"/></svg> Список покупок
+        </a></li>
+        <li><a class="section-link flex min-h-12 min-w-11 items-center gap-2 rounded-2xl px-4 py-2 text-label
+                      text-on-surface-variant no-underline hover:bg-surface-container-lowest
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+                      aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container" href="#price-panel">
+          <svg class="size-6 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zm0 4h18M7 14h4"/></svg> Сравнение цен и бюджет
+        </a></li>
+        <li><a class="section-link flex min-h-12 min-w-11 items-center gap-2 rounded-2xl px-4 py-2 text-label
+                      text-on-surface-variant no-underline hover:bg-surface-container-lowest
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+                      aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container" href="#nutrition">
+          <svg class="size-6 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M7 15l4-5 4 3 5-7"/></svg> Питание и КБЖУ
+        </a></li>
+        <li><a class="section-link flex min-h-12 min-w-11 items-center gap-2 rounded-2xl px-4 py-2 text-label
+                      text-on-surface-variant no-underline hover:bg-surface-container-lowest
+                      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+                      aria-[current=page]:bg-primary-container aria-[current=page]:text-on-primary-container" href="#settings">
+          <svg class="size-6 shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/></svg> Настройки
+        </a></li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="layout mx-auto w-[calc(100%-2rem)] max-w-[70rem] pt-8 pb-10
-               md:w-[calc(100%-4rem)] md:pt-10 lg:pt-12 xl:pt-14">
-    <div class="page-heading mb-6 flex flex-col gap-4 md:mb-8 lg:mb-10">
-      <h1 class="text-display text-on-surface">Настройки питания</h1>
-      <p class="text-body text-on-surface-variant">Отметьте продукты по вкусу и задайте параметры на неделю.</p>
-    </div>
+  <main class="layout mx-auto w-[calc(100%-2rem)] min-w-0 max-w-[70rem] pt-8 pb-10 md:w-[calc(100%-4rem)]">
+    <p class="save-note field-error mb-4 text-label font-normal text-error" id="storage-error" role="alert" hidden>
+      Браузер не смог сохранить или восстановить данные.
+    </p>
+    <section id="home" data-panel aria-labelledby="home-heading">
+      <div class="mb-6 rounded-2xl bg-primary-container p-6 text-on-primary-container sm:p-8">
+        <h2 class="text-display" id="home-heading">Главная</h2>
+        <p class="mt-2">Что сегодня в меню, что есть дома и что нужно купить</p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <section class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6" aria-labelledby="home-today-heading">
+          <h3 class="m-0 text-title" id="home-today-heading">Меню на сегодня</h3>
+          <dl class="mt-4 grid gap-2">
+            <div><dt class="text-label text-on-surface-variant">Завтрак</dt><dd class="m-0" id="home-breakfast"></dd></div>
+            <div><dt class="text-label text-on-surface-variant">Обед</dt><dd class="m-0" id="home-lunch"></dd></div>
+            <div><dt class="text-label text-on-surface-variant">Ужин</dt><dd class="m-0" id="home-dinner"></dd></div>
+          </dl>
+          <a class="mt-4 inline-flex min-h-11 min-w-11 items-center text-label text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#weekly-menu">Открыть недельное меню <span class="ms-2" aria-hidden="true">→</span></a>
+        </section>
+        <section class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6" aria-labelledby="home-shopping-heading">
+          <h3 class="m-0 text-title" id="home-shopping-heading">Список покупок</h3>
+          <p class="mt-4">Позиций к покупке: <strong id="home-shopping"></strong></p>
+          <ul class="mt-2 ps-5 wrap-anywhere empty:hidden" id="home-shopping-preview"></ul>
+          <p class="mt-2 text-label text-on-surface-variant" id="home-shopping-remaining" hidden></p>
+          <a class="mt-4 inline-flex min-h-11 min-w-11 items-center text-label text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#shopping">Открыть список покупок <span class="ms-2" aria-hidden="true">→</span></a>
+        </section>
+        <section class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6" aria-labelledby="home-pantry-heading">
+          <h3 class="m-0 text-title" id="home-pantry-heading">Домашние запасы</h3>
+          <p class="mt-4">Видов продуктов в наличии: <strong id="home-pantry"></strong></p>
+          <a class="mt-4 inline-flex min-h-11 min-w-11 items-center text-label text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#pantry">Открыть запасы <span class="ms-2" aria-hidden="true">→</span></a>
+          <a class="mt-4 inline-flex min-h-11 min-w-11 items-center text-label text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#recipes-panel">Посмотреть рецепты <span class="ms-2" aria-hidden="true">→</span></a>
+        </section>
+        <section class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6" aria-labelledby="home-budget-heading">
+          <h3 class="m-0 text-title" id="home-budget-heading">Бюджет недели</h3>
+          <p class="mt-4 font-semibold" id="home-budget"></p>
+          <p class="mt-2 text-on-surface-variant" id="home-menu-cost"></p>
+          <p class="mt-2 text-error" id="home-budget-status" hidden></p>
+          <a class="mt-4 inline-flex min-h-11 min-w-11 items-center text-label text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#price-panel">Сравнить цены <span class="ms-2" aria-hidden="true">→</span></a>
+          <a class="mt-4 inline-flex min-h-11 min-w-11 items-center text-label text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#budget">Изменить бюджет <span class="ms-2" aria-hidden="true">→</span></a>
+        </section>
+      </div>
+    </section>
 
-    <div class="settings grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:items-start">
-      <section class="card preferences min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest
-          p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8" id="preferences" aria-labelledby="preferences-heading">
-        <h2 class="m-0 text-headline mb-6" id="preferences-heading">Предпочтения</h2>
+    <div id="settings" data-panel hidden>
+      <div class="page-heading mb-6 flex flex-col gap-4 md:mb-8 lg:mb-10">
+        <h1 class="text-display text-on-surface">Настройки питания</h1>
+        <p class="text-body text-on-surface-variant">Отметьте продукты по вкусу и задайте параметры на неделю.</p>
+      </div>
 
-        <fieldset class="m-0 min-w-0 border-0 border-b border-outline-variant p-0 pb-4" aria-describedby="preference-help">
-          <legend class="mb-2 p-0 text-label">Любимые продукты</legend>
-          <div id="favorites">
-            <div class="product-list flex flex-wrap gap-2"></div>
-            <details class="more-products [&[open]>summary]:mb-2">
-              <summary class="min-h-11 min-w-11 cursor-pointer py-2 text-label text-primary hover:underline
-                  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Ещё продукты</summary>
+      <div class="settings grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:items-start">
+        <section class="card preferences min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest
+            p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8" id="preferences" aria-labelledby="preferences-heading">
+          <h2 class="m-0 text-headline mb-6" id="preferences-heading">Предпочтения</h2>
+
+          <fieldset class="m-0 min-w-0 border-0 border-b border-outline-variant p-0 pb-4" aria-describedby="preference-help">
+            <legend class="mb-2 p-0 text-label">Любимые продукты</legend>
+            <div id="favorites">
               <div class="product-list flex flex-wrap gap-2"></div>
-            </details>
-          </div>
-        </fieldset>
+              <details class="more-products [&[open]>summary]:mb-2">
+                <summary class="min-h-11 min-w-11 cursor-pointer py-2 text-label text-primary hover:underline
+                    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Ещё продукты</summary>
+                <div class="product-list flex flex-wrap gap-2"></div>
+              </details>
+            </div>
+          </fieldset>
 
-        <fieldset class="exclusions m-0 mt-4 min-w-0 border-0 p-0 [&_.product-choice:has(:checked)]:border-error
-            [&_.product-choice:has(:checked)]:bg-error/10 [&_.product-choice:has(:checked)]:text-error
-            [&_input]:accent-error" aria-describedby="preference-help">
-          <legend class="mb-2 p-0 text-label">Исключаемые продукты</legend>
-          <div id="exclusions">
-            <div class="product-list flex flex-wrap gap-2"></div>
-            <details class="more-products [&[open]>summary]:mb-2">
-              <summary class="min-h-11 min-w-11 cursor-pointer py-2 text-label text-primary hover:underline
-                  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Ещё продукты</summary>
+          <fieldset class="exclusions m-0 mt-4 min-w-0 border-0 p-0 [&_.product-choice:has(:checked)]:border-error
+              [&_.product-choice:has(:checked)]:bg-error/10 [&_.product-choice:has(:checked)]:text-error
+              [&_input]:accent-error" aria-describedby="preference-help">
+            <legend class="mb-2 p-0 text-label">Исключаемые продукты</legend>
+            <div id="exclusions">
               <div class="product-list flex flex-wrap gap-2"></div>
-            </details>
-          </div>
-        </fieldset>
+              <details class="more-products [&[open]>summary]:mb-2">
+                <summary class="min-h-11 min-w-11 cursor-pointer py-2 text-label text-primary hover:underline
+                    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Ещё продукты</summary>
+                <div class="product-list flex flex-wrap gap-2"></div>
+              </details>
+            </div>
+          </fieldset>
 
-        <p class="help mt-4 text-label font-normal text-on-surface-variant" id="preference-help">Если продукт отмечен в обоих списках, действует исключение.</p>
-      </section>
+          <p class="help mt-4 text-label font-normal text-on-surface-variant" id="preference-help">Если продукт отмечен в обоих списках, действует исключение.</p>
+        </section>
 
-      <section class="card min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-4
-          text-on-surface shadow-level-1 sm:p-6 lg:p-8" aria-labelledby="week-heading">
-        <h2 class="m-0 text-headline mb-6" id="week-heading">Настройки недели</h2>
+        <section class="card min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-4
+            text-on-surface shadow-level-1 sm:p-6 lg:p-8" aria-labelledby="week-heading">
+          <h2 class="m-0 text-headline mb-6" id="week-heading">Настройки недели</h2>
 
-        <div class="week-fields grid gap-4">
-          <div class="field min-w-0">
-            <label class="mb-2 block text-label" for="mode">Режим питания</label>
-            <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
-                after:size-2 after:-translate-y-3/4 after:rotate-45 after:border-r-2 after:border-b-2
-                after:border-primary">
-              <select class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
+          <div class="week-fields grid gap-4">
+            <div class="field min-w-0">
+              <label class="mb-2 block text-label" for="mode">Режим питания</label>
+              <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
+                  after:size-2 after:-translate-y-3/4 after:rotate-45 after:border-r-2 after:border-b-2
+                  after:border-primary">
+                <select class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
+                    font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
+                    focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
+                    disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100
+                    appearance-none pr-8" id="mode" autocomplete="off">
+                  <option value="balanced">Сбалансированное</option>
+                  <option value="healthy">Больше ПП</option>
+                  <option value="economical">Экономное</option>
+                  <option value="quick">Быстрое</option>
+                  <option value="meatless">Без мяса и рыбы</option>
+                  <option value="unrestricted">Без ограничений</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field min-w-0">
+              <label class="mb-2 block text-label" for="people">Число человек</label>
+              <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
                   font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
                   focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-                  disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100
-                  appearance-none pr-8" id="mode" autocomplete="off">
-                <option value="balanced">Сбалансированное</option>
-                <option value="healthy">Больше ПП</option>
-                <option value="economical">Экономное</option>
-                <option value="quick">Быстрое</option>
-                <option value="meatless">Без мяса и рыбы</option>
-                <option value="unrestricted">Без ограничений</option>
-              </select>
+                  disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="people" type="number" min="1" max="9007199254740991" step="1" value="1" required
+                     autocomplete="off" aria-describedby="people-error">
+              <p class="field-error mt-2 text-label font-normal text-error" id="people-error" hidden>Введите целое число больше нуля.</p>
+            </div>
+
+            <div class="field min-w-0">
+              <label class="mb-2 block text-label" for="budget">Бюджет на неделю, ₸</label>
+              <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
+                  font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
+                  focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
+                  disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="budget" type="number" min="0" step="any" placeholder="Без ограничения"
+                     autocomplete="off" aria-describedby="limits-help budget-error">
+              <p class="field-error mt-2 text-label font-normal text-error" id="budget-error" hidden>Введите сумму от 0 ₸.</p>
+            </div>
+
+            <div class="field min-w-0">
+              <label class="mb-2 block text-label" for="max-time">Максимальное время на блюдо, мин</label>
+              <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
+                  font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
+                  focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
+                  disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="max-time" type="number" min="0" step="1" placeholder="Без ограничения"
+                     autocomplete="off" aria-describedby="limits-help max-time-error">
+              <p class="field-error mt-2 text-label font-normal text-error" id="max-time-error" hidden>Введите целое число минут от нуля.</p>
             </div>
           </div>
 
-          <div class="field min-w-0">
-            <label class="mb-2 block text-label" for="people">Число человек</label>
-            <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
-                font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
-                focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-                disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="people" type="number" min="1" max="9007199254740991" step="1" value="1" required
-                   autocomplete="off" aria-describedby="people-error">
-            <p class="field-error mt-2 text-label font-normal text-error" id="people-error" hidden>Введите целое число больше нуля.</p>
-          </div>
+          <p class="help mt-4 text-label font-normal text-on-surface-variant" id="limits-help">Оставьте бюджет или время пустыми, чтобы снять соответствующее ограничение.</p>
+        </section>
+      </div>
 
-          <div class="field min-w-0">
-            <label class="mb-2 block text-label" for="budget">Бюджет на неделю, ₸</label>
-            <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
-                font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
-                focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-                disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="budget" type="number" min="0" step="any" placeholder="Без ограничения"
-                   autocomplete="off" aria-describedby="limits-help budget-error">
-            <p class="field-error mt-2 text-label font-normal text-error" id="budget-error" hidden>Введите сумму от 0 ₸.</p>
-          </div>
-
-          <div class="field min-w-0">
-            <label class="mb-2 block text-label" for="max-time">Максимальное время на блюдо, мин</label>
-            <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
-                font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
-                focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-                disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="max-time" type="number" min="0" step="1" placeholder="Без ограничения"
-                   autocomplete="off" aria-describedby="limits-help max-time-error">
-            <p class="field-error mt-2 text-label font-normal text-error" id="max-time-error" hidden>Введите целое число минут от нуля.</p>
-          </div>
-        </div>
-
-        <p class="help mt-4 text-label font-normal text-on-surface-variant" id="limits-help">Оставьте бюджет или время пустыми, чтобы снять соответствующее ограничение.</p>
-      </section>
+      <p class="save-note mt-4 text-label font-normal text-on-surface-variant" id="save-note">Изменения сохраняются автоматически в этом браузере.</p>
     </div>
 
-    <p class="save-note mt-4 text-label font-normal text-on-surface-variant" id="save-note">Изменения сохраняются автоматически в этом браузере.</p>
-    <p class="save-note field-error mt-4 text-label font-normal text-error" id="storage-error" role="alert" hidden>
-      Браузер не смог сохранить или восстановить данные.
-    </p>
-
-    <section class="week-menu mt-12 scroll-mt-4 border-t border-outline-variant pt-6 md:mt-14 md:pt-8 lg:mt-16
-        lg:pt-10 xl:mt-18" id="weekly-menu" aria-labelledby="week-menu-heading">
+    <section class="week-menu scroll-mt-4" id="weekly-menu" data-panel aria-labelledby="week-menu-heading" hidden>
       <header class="menu-header mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <h2 class="text-headline text-on-surface" id="week-menu-heading">Меню на неделю</h2>
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
@@ -213,7 +298,7 @@
     </section>
 
     <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 scroll-mt-4" id="pantry" aria-labelledby="pantry-heading">
+        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 scroll-mt-4" id="pantry" data-panel aria-labelledby="pantry-heading" hidden>
       <h2 class="m-0 text-headline mb-6" id="pantry-heading">Мои запасы</h2>
       <form class="entry-form grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-end
           justify-items-start gap-4" id="pantry-form" autocomplete="off">
@@ -265,7 +350,7 @@
     </section>
 
     <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 scroll-mt-4" id="shopping" aria-labelledby="shopping-heading">
+        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 scroll-mt-4" id="shopping" data-panel aria-labelledby="shopping-heading" hidden>
       <header class="workspace-heading mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 class="m-0 text-headline" id="shopping-heading">Список покупок</h2>
         <div class="actions flex flex-wrap items-center gap-2">
@@ -295,126 +380,135 @@
       </div>
     </section>
 
-    <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 grid scroll-mt-4 gap-4 wrap-anywhere" id="prices" aria-labelledby="prices-heading">
-      <header class="workspace-heading flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 class="m-0 text-headline" id="prices-heading">Каталог цен</h2>
-        <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
-            text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
-            focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
-            disabled:text-on-surface-variant border-primary bg-primary text-on-primary enabled:hover:bg-primary/90" id="add-price-offer" type="button">Добавить предложение</button>
-      </header>
-      <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-catalog-label"></p>
-      <div class="entry-form price-filters grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-end
-          gap-4">
-        <div class="field min-w-0">
-          <label class="mb-2 block text-label" for="price-city">Город</label>
-          <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
-              after:size-2 after:-translate-y-3/4 after:rotate-45 after:border-r-2 after:border-b-2
-              after:border-primary">
-            <select class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
-                font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
-                focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-                disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100 appearance-none
-                pr-8" id="price-city" autocomplete="off"></select>
+    <div id="price-panel" data-panel hidden>
+      <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
+          bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 grid scroll-mt-4 gap-4 wrap-anywhere" id="prices" aria-labelledby="prices-heading">
+        <header class="workspace-heading flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 class="m-0 text-headline" id="prices-heading">Каталог цен</h2>
+          <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
+              text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
+              focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
+              disabled:text-on-surface-variant border-primary bg-primary text-on-primary enabled:hover:bg-primary/90" id="add-price-offer" type="button">Добавить предложение</button>
+        </header>
+        <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-catalog-label"></p>
+        <div class="entry-form price-filters grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] items-end
+            gap-4">
+          <div class="field min-w-0">
+            <label class="mb-2 block text-label" for="price-city">Город</label>
+            <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
+                after:size-2 after:-translate-y-3/4 after:rotate-45 after:border-r-2 after:border-b-2
+                after:border-primary">
+              <select class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
+                  font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
+                  focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
+                  disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100 appearance-none
+                  pr-8" id="price-city" autocomplete="off"></select>
+            </div>
+          </div>
+          <div class="field min-w-0">
+            <label class="mb-2 block text-label" for="price-product">Продукт</label>
+            <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
+                after:size-2 after:-translate-y-3/4 after:rotate-45 after:border-r-2 after:border-b-2
+                after:border-primary">
+              <select class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
+                  font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
+                  focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
+                  disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100 appearance-none
+                  pr-8" id="price-product" autocomplete="off"></select>
+            </div>
           </div>
         </div>
-        <div class="field min-w-0">
-          <label class="mb-2 block text-label" for="price-product">Продукт</label>
-          <div class="select-field relative after:pointer-events-none after:absolute after:top-1/2 after:right-4
-              after:size-2 after:-translate-y-3/4 after:rotate-45 after:border-r-2 after:border-b-2
-              after:border-primary">
-            <select class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
-                font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
-                focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-                disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100 appearance-none
-                pr-8" id="price-product" autocomplete="off"></select>
-          </div>
+        <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-offers-empty" hidden>Для этого продукта здесь пока нет предложений.</p>
+        <ul class="entry-list m-0 list-none p-0 empty:hidden" id="price-offers"></ul>
+        <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-catalog-status" role="status" hidden></p>
+        <div class="price-catalog-links grid gap-2 border-t border-outline-variant pt-4">
+          <p>Проверьте город, цены и наличие на сайте магазина.</p>
+          <nav class="actions flex flex-wrap items-center gap-2" id="store-catalog-links" aria-label="Официальные каталоги магазинов"></nav>
         </div>
-      </div>
-      <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-offers-empty" hidden>Для этого продукта здесь пока нет предложений.</p>
-      <ul class="entry-list m-0 list-none p-0 empty:hidden" id="price-offers"></ul>
-      <p class="help mt-4 text-label font-normal text-on-surface-variant" id="price-catalog-status" role="status" hidden></p>
-      <div class="price-catalog-links grid gap-2 border-t border-outline-variant pt-4">
-        <p>Проверьте город, цены и наличие на сайте магазина.</p>
-        <nav class="actions flex flex-wrap items-center gap-2" id="store-catalog-links" aria-label="Официальные каталоги магазинов"></nav>
-      </div>
-    </section>
-
-    <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 grid scroll-mt-4 gap-4 wrap-anywhere" id="price-comparison" aria-labelledby="price-comparison-heading">
-      <header class="workspace-heading flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 class="m-0 text-headline" id="price-comparison-heading">Сравнение корзин по магазинам</h2>
-        <a class="section-link inline-flex min-h-11 min-w-11 max-w-full items-center rounded-md px-2 py-2 text-label
-            text-primary wrap-anywhere hover:bg-primary-container hover:text-on-primary-container hover:underline
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary no-underline" href="#price-city">Изменить город</a>
-      </header>
-      <p class="entry-amount text-body text-on-surface-variant" id="basket-city"></p>
-      <fieldset class="basket-delivery-settings min-w-0">
-        <legend class="mb-2 p-0 text-label">Доставка</legend>
-        <p class="entry-amount text-body text-on-surface-variant" id="delivery-no-city" hidden>Выберите город, чтобы указать доставку.</p>
-        <div class="basket-stores [&:not([hidden])]:grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))]
-            gap-4" id="delivery-stores"></div>
-      </fieldset>
-      <p class="help mt-4 text-label font-normal text-on-surface-variant" id="basket-summary" role="status"></p>
-      <p class="entry-amount text-body text-on-surface-variant" id="basket-delivery-summary" role="status" hidden></p>
-      <p class="entry-amount text-body text-on-surface-variant" id="basket-budget-note" hidden>Бюджет на неделю не задан.</p>
-      <div class="basket-stores grid empty:hidden grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4" id="basket-stores"></div>
-      <section class="multi-store-basket [&:not([hidden])]:grid gap-4 border-t border-outline-variant pt-4" id="multi-store-basket" aria-labelledby="multi-store-heading" hidden>
-        <h3 class="m-0 text-title font-semibold text-on-surface" id="multi-store-heading">Покупка в нескольких магазинах</h3>
-        <p class="entry-amount text-body text-on-surface-variant">Магазины выбираются по стоимости всех нужных упаковок каждого товара.</p>
-        <p class="basket-store-total text-title font-bold tabular-nums" hidden></p>
-        <p class="entry-amount text-body text-on-surface-variant" id="multi-store-note" hidden></p>
-        <p class="entry-amount basket-store-unavailable text-body text-on-surface-variant" hidden></p>
-        <p class="entry-amount basket-store-missing text-body text-on-surface-variant" hidden></p>
-        <div class="basket-checkout grid gap-2 border-t border-outline-variant pt-2 empty:hidden"></div>
-        <div class="basket-stores grid empty:hidden grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4" id="multi-store-groups"></div>
       </section>
-    </section>
 
-    <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
-        bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 scroll-mt-4" id="pantry-recipes" aria-labelledby="pantry-recipes-heading">
-      <h2 class="m-0 text-headline mb-6" id="pantry-recipes-heading">Что можно приготовить</h2>
-      <p class="help mt-4 text-label font-normal text-on-surface-variant" id="pantry-recipes-empty" role="status" hidden>Пока нет блюд, для которых хватает запасов.</p>
-      <div class="recipe-list grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] items-start" id="pantry-recipe-list"></div>
-    </section>
+      <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
+          bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 mt-6 grid scroll-mt-4 gap-4 wrap-anywhere" id="price-comparison" aria-labelledby="price-comparison-heading">
+        <header class="workspace-heading flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 class="m-0 text-headline" id="price-comparison-heading">Сравнение корзин по магазинам</h2>
+          <a class="section-link inline-flex min-h-11 min-w-11 max-w-full items-center rounded-md px-2 py-2 text-label
+              text-primary wrap-anywhere hover:bg-primary-container hover:text-on-primary-container hover:underline
+              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary no-underline" href="#price-city">Изменить город</a>
+        </header>
+        <p class="entry-amount text-body text-on-surface-variant" id="basket-city"></p>
+        <fieldset class="basket-delivery-settings min-w-0">
+          <legend class="mb-2 p-0 text-label">Доставка</legend>
+          <p class="entry-amount text-body text-on-surface-variant" id="delivery-no-city" hidden>Выберите город, чтобы указать доставку.</p>
+          <div class="basket-stores [&:not([hidden])]:grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))]
+              gap-4" id="delivery-stores"></div>
+        </fieldset>
+        <p class="help mt-4 text-label font-normal text-on-surface-variant" id="basket-summary" role="status"></p>
+        <p class="entry-amount text-body text-on-surface-variant" id="basket-delivery-summary" role="status" hidden></p>
+        <p class="entry-amount text-body text-on-surface-variant" id="basket-budget-note" hidden>Бюджет на неделю не задан.</p>
+        <div class="basket-stores grid empty:hidden grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4" id="basket-stores"></div>
+        <section class="multi-store-basket [&:not([hidden])]:grid gap-4 border-t border-outline-variant pt-4" id="multi-store-basket" aria-labelledby="multi-store-heading" hidden>
+          <h3 class="m-0 text-title font-semibold text-on-surface" id="multi-store-heading">Покупка в нескольких магазинах</h3>
+          <p class="entry-amount text-body text-on-surface-variant">Магазины выбираются по стоимости всех нужных упаковок каждого товара.</p>
+          <p class="basket-store-total text-title font-bold tabular-nums" hidden></p>
+          <p class="entry-amount text-body text-on-surface-variant" id="multi-store-note" hidden></p>
+          <p class="entry-amount basket-store-unavailable text-body text-on-surface-variant" hidden></p>
+          <p class="entry-amount basket-store-missing text-body text-on-surface-variant" hidden></p>
+          <div class="basket-checkout grid gap-2 border-t border-outline-variant pt-2 empty:hidden"></div>
+          <div class="basket-stores grid empty:hidden grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4" id="multi-store-groups"></div>
+        </section>
+      </section>
+    </div>
 
-    <section class="recipe-catalog mt-12 scroll-mt-4 border-t border-outline-variant pt-6 md:mt-14 md:pt-8 lg:mt-16 lg:pt-10 xl:mt-18" id="catalog" aria-labelledby="catalog-heading">
-      <header class="catalog-header mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div>
-          <h2 class="text-headline" id="catalog-heading">Каталог рецептов</h2>
-          <p class="recipe-count text-label text-on-surface-variant" id="recipe-count"></p>
+    <div id="recipes-panel" data-panel hidden>
+      <section class="card workspace-section min-w-0 rounded-xl border border-outline-variant
+          bg-surface-container-lowest p-4 text-on-surface shadow-level-1 sm:p-6 lg:p-8 scroll-mt-4" id="pantry-recipes" aria-labelledby="pantry-recipes-heading">
+        <h2 class="m-0 text-headline mb-6" id="pantry-recipes-heading">Что можно приготовить</h2>
+        <p class="help mt-4 text-label font-normal text-on-surface-variant" id="pantry-recipes-empty" role="status" hidden>Пока нет блюд, для которых хватает запасов.</p>
+        <div class="recipe-list grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] items-start" id="pantry-recipe-list"></div>
+      </section>
+
+      <section class="recipe-catalog mt-8 scroll-mt-4 border-t border-outline-variant pt-6" id="catalog" aria-labelledby="catalog-heading">
+        <header class="catalog-header mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div>
+            <h2 class="text-headline" id="catalog-heading">Каталог рецептов</h2>
+            <p class="recipe-count text-label text-on-surface-variant" id="recipe-count"></p>
+          </div>
+          <nav class="meal-nav flex flex-wrap gap-2" aria-label="Приёмы пищи">
+            <a class="section-link inline-flex min-h-11 min-w-11 items-center
+                rounded-md border border-outline bg-surface-container-lowest px-4 py-2 text-label text-primary
+                no-underline hover:bg-primary-container hover:text-on-primary-container hover:underline
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#breakfast-recipes">Завтраки</a>
+            <a class="section-link inline-flex min-h-11 min-w-11 items-center
+                rounded-md border border-outline bg-surface-container-lowest px-4 py-2 text-label text-primary
+                no-underline hover:bg-primary-container hover:text-on-primary-container hover:underline
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#lunch-recipes">Обеды</a>
+            <a class="section-link inline-flex min-h-11 min-w-11 items-center
+                rounded-md border border-outline bg-surface-container-lowest px-4 py-2 text-label text-primary
+                no-underline hover:bg-primary-container hover:text-on-primary-container hover:underline
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#dinner-recipes">Ужины</a>
+          </nav>
+        </header>
+
+        <div class="recipe-groups grid gap-6 min-[58rem]:grid-cols-3 min-[58rem]:gap-4">
+          <section class="recipe-group grid min-w-0 scroll-mt-4 content-start gap-2" id="breakfast-recipes" aria-labelledby="breakfast-heading">
+            <h3 class="m-0 text-title font-semibold text-primary" id="breakfast-heading">Завтраки</h3>
+            <div class="recipe-list grid gap-2" data-meal="breakfast"></div>
+          </section>
+          <section class="recipe-group grid min-w-0 scroll-mt-4 content-start gap-2" id="lunch-recipes" aria-labelledby="lunch-heading">
+            <h3 class="m-0 text-title font-semibold text-primary" id="lunch-heading">Обеды</h3>
+            <div class="recipe-list grid gap-2" data-meal="lunch"></div>
+          </section>
+          <section class="recipe-group grid min-w-0 scroll-mt-4 content-start gap-2" id="dinner-recipes" aria-labelledby="dinner-heading">
+            <h3 class="m-0 text-title font-semibold text-primary" id="dinner-heading">Ужины</h3>
+            <div class="recipe-list grid gap-2" data-meal="dinner"></div>
+          </section>
         </div>
-        <nav class="meal-nav flex flex-wrap gap-2" aria-label="Приёмы пищи">
-          <a class="section-link inline-flex min-h-11 min-w-11 items-center
-              rounded-md border border-outline bg-surface-container-lowest px-4 py-2 text-label text-primary
-              no-underline hover:bg-primary-container hover:text-on-primary-container hover:underline
-              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#breakfast-recipes">Завтраки</a>
-          <a class="section-link inline-flex min-h-11 min-w-11 items-center
-              rounded-md border border-outline bg-surface-container-lowest px-4 py-2 text-label text-primary
-              no-underline hover:bg-primary-container hover:text-on-primary-container hover:underline
-              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#lunch-recipes">Обеды</a>
-          <a class="section-link inline-flex min-h-11 min-w-11 items-center
-              rounded-md border border-outline bg-surface-container-lowest px-4 py-2 text-label text-primary
-              no-underline hover:bg-primary-container hover:text-on-primary-container hover:underline
-              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" href="#dinner-recipes">Ужины</a>
-        </nav>
-      </header>
+      </section>
+    </div>
 
-      <div class="recipe-groups grid gap-6 min-[58rem]:grid-cols-3 min-[58rem]:gap-4">
-        <section class="recipe-group grid min-w-0 scroll-mt-4 content-start gap-2" id="breakfast-recipes" aria-labelledby="breakfast-heading">
-          <h3 class="m-0 text-title font-semibold text-primary" id="breakfast-heading">Завтраки</h3>
-          <div class="recipe-list grid gap-2" data-meal="breakfast"></div>
-        </section>
-        <section class="recipe-group grid min-w-0 scroll-mt-4 content-start gap-2" id="lunch-recipes" aria-labelledby="lunch-heading">
-          <h3 class="m-0 text-title font-semibold text-primary" id="lunch-heading">Обеды</h3>
-          <div class="recipe-list grid gap-2" data-meal="lunch"></div>
-        </section>
-        <section class="recipe-group grid min-w-0 scroll-mt-4 content-start gap-2" id="dinner-recipes" aria-labelledby="dinner-heading">
-          <h3 class="m-0 text-title font-semibold text-primary" id="dinner-heading">Ужины</h3>
-          <div class="recipe-list grid gap-2" data-meal="dinner"></div>
-        </section>
-      </div>
+    <section class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6" id="nutrition" data-panel aria-labelledby="nutrition-heading" hidden>
+      <h2 class="text-headline" id="nutrition-heading">Питание и КБЖУ</h2>
+      <p class="mt-4 text-on-surface-variant">Здесь будут дневные цели, расчёт калорий и БЖУ по меню и дневник питания.</p>
     </section>
   </main>
 
