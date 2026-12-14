@@ -11,8 +11,8 @@ const context = vm.createContext({});
 for (const file of ["recipes.js", "nutrition.js"]) {
   vm.runInContext(readFileSync(path.join(__dirname, "..", file), "utf8"), context, { filename: file });
 }
-const { recipes, ingredientNutrition, calculateRecipeNutrition } = vm.runInContext(
-  "({ recipes, ingredientNutrition, calculateRecipeNutrition })", context,
+const { recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition } = vm.runInContext(
+  "({ recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition })", context,
 );
 
 const nutrientKeys = ["kcal", "protein", "fat", "carbs"];
@@ -113,5 +113,52 @@ test("every catalog recipe gets four numeric totals and preserves the one-portio
       almostEqual(base[key].total, single[key].perServing * recipe.baseServings);
       almostEqual(single[key].total, base[key].perServing);
     }
+  }
+});
+
+test("weekly planning counts one portion, excludes empty days and updates after replacement and removal", () => {
+  const catalog = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  const menu = Array(21).fill(null);
+  menu[0] = "apple-oatmeal";
+  menu[2] = "tomato-cheese-omelet";
+  menu[3] = "apple-oatmeal";
+  let plan = analyzePlannedNutrition(menu, catalog, 3);
+  assert.equal(plan.days.length, 7);
+  assert.equal(plan.days[0].mealCount, 2);
+  assert.equal(plan.days[2].nutrition.kcal.total, null);
+  almostEqual(plan.days[0].nutrition.kcal.total, 618.2677);
+  almostEqual(plan.week.kcal.total, 927.9052);
+  almostEqual(plan.averages.kcal.value, 463.9526);
+  assert.equal(plan.averages.kcal.dayCount, 2);
+
+  menu[3] = "tomato-cheese-omelet";
+  plan = analyzePlannedNutrition(menu, catalog, 3);
+  almostEqual(plan.week.kcal.total, 926.8979);
+  menu[3] = null;
+  plan = analyzePlannedNutrition(menu, catalog, 3);
+  assert.equal(plan.plannedDayCount, 1);
+  almostEqual(plan.week.kcal.total, 618.2677);
+  almostEqual(plan.averages.kcal.value, 618.2677);
+});
+
+test("weekly sums retain partial contributions but exclude incomplete days from each affected average", () => {
+  const catalog = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  const menu = ["apple-oatmeal", null, null, "berry-yogurt", null, null, null, null, null];
+  const plan = analyzePlannedNutrition(menu, catalog, 3);
+  almostEqual(plan.week.kcal.total, 549.2875);
+  assert.equal(plan.week.kcal.incomplete, true);
+  assert.equal(plan.days[1].nutrition.kcal.incomplete, true);
+  assert.equal(plan.days[2].nutrition.kcal.incomplete, false);
+  almostEqual(plan.averages.kcal.value, 309.6375);
+  assert.equal(plan.averages.kcal.dayCount, 1);
+});
+
+test("an empty plan has no totals or averages", () => {
+  const plan = analyzePlannedNutrition(Array(21).fill(null), new Map(), 3);
+  assert.equal(plan.plannedDayCount, 0);
+  for (const key of nutrientKeys) {
+    assert.equal(plan.week[key].total, null);
+    assert.equal(plan.averages[key].value, null);
+    assert.equal(plan.averages[key].dayCount, 0);
   }
 });

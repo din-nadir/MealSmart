@@ -55,6 +55,7 @@
   <script src="menu.js" defer></script>
   <script src="script.js" defer></script>
   <script src="nutrition-goals.js" defer></script>
+  <script src="nutrition-plan.js" defer></script>
   <script src="shopping.js" defer></script>
   <script src="price-editor.js" defer></script>
   <script src="delivery.js" defer></script>
@@ -510,6 +511,39 @@
 
     <section class="min-w-0" id="nutrition" data-panel aria-labelledby="nutrition-heading" hidden>
       <h2 class="text-headline" id="nutrition-heading">Питание и КБЖУ</h2>
+      <section class="mt-6 min-w-0" aria-labelledby="nutrition-plan-heading">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <h3 class="m-0 text-title" id="nutrition-plan-heading">Запланированное питание</h3>
+          <div class="inline-flex rounded-lg border border-outline-variant bg-surface-container p-1"
+               id="nutrition-plan-view" role="group" aria-label="Период плана">
+            <button class="min-h-11 min-w-11 rounded-md px-4 text-label hover:bg-surface-container-lowest
+                           focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-container
+                           aria-pressed:text-on-primary-container"
+                    type="button" data-plan-view="day" aria-controls="nutrition-plan-day" aria-pressed="false">День</button>
+            <button class="min-h-11 min-w-11 rounded-md px-4 text-label hover:bg-surface-container-lowest
+                           focus-visible:outline-2 focus-visible:outline-primary aria-pressed:bg-primary-container
+                           aria-pressed:text-on-primary-container"
+                    type="button" data-plan-view="week" aria-controls="nutrition-plan-week" aria-pressed="true">Неделя</button>
+          </div>
+        </div>
+        <p class="mt-2 text-body text-on-surface-variant">Личный план учитывает одну порцию каждого блюда из меню.</p>
+        <div class="mt-4" id="nutrition-plan-day" hidden>
+          <label class="mb-2 block text-label" for="nutrition-plan-day-select">День недели</label>
+          <select class="min-h-11 w-full max-w-72 rounded-lg border border-outline bg-surface-container-lowest px-4 py-2
+                         text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  id="nutrition-plan-day-select"></select>
+          <h4 class="mt-4 mb-0 text-label">Приёмы пищи</h4>
+          <ul class="mt-2 grid list-none gap-2 p-0 sm:grid-cols-3" id="nutrition-plan-meals"></ul>
+        </div>
+        <div class="mt-4" id="nutrition-plan-week">
+          <h4 class="m-0 text-label">Калорийность по дням</h4>
+          <ul class="mt-2 grid list-none gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-4"
+              id="nutrition-plan-chart"></ul>
+          <p class="mt-2 text-label font-normal text-on-surface-variant">Среднее рассчитано по дням с блюдами и полными данными для каждого показателя.</p>
+        </div>
+        <p class="mt-4 text-label font-normal text-on-surface-variant" id="nutrition-plan-coverage" role="status"></p>
+        <div class="mt-2 grid gap-4 sm:grid-cols-2" id="nutrition-plan-metrics"></div>
+      </section>
       <form class="mt-6" id="nutrition-goals-form" aria-labelledby="nutrition-goals-heading"
             aria-describedby="nutrition-goals-help" novalidate>
         <h3 class="m-0 text-title" id="nutrition-goals-heading">Дневные цели</h3>
@@ -546,6 +580,9 @@
       </div>
       <div id="meal-editor-nutrition" aria-live="polite" class="empty:hidden"></div>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="meal-editor-note" hidden></p>
+      <button class="min-h-11 justify-self-start self-start rounded-lg border border-outline px-4 py-2 text-label text-error
+                     hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error"
+              id="meal-editor-remove" type="button" hidden>Убрать блюдо из меню</button>
       <div class="actions">
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
@@ -900,6 +937,39 @@
             disabled:text-on-surface-variant border-outline bg-surface-container-lowest text-primary
             enabled:hover:border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container" type="button" hidden>Удалить</button>
       </div>
+    </li>
+  </template>
+
+  <template id="nutrition-plan-metric-template">
+    <section class="min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 wrap-anywhere">
+      <h4 class="plan-label m-0 text-title"></h4>
+      <p class="plan-total mt-2 text-body font-semibold tabular-nums"></p>
+      <p class="plan-average mt-2 text-body tabular-nums" hidden></p>
+      <progress class="plan-progress mt-2 h-2 w-full overflow-hidden rounded-md bg-surface-container accent-primary
+                       [&::-webkit-progress-bar]:bg-surface-container [&::-webkit-progress-value]:bg-primary
+                       [&::-moz-progress-bar]:bg-primary" max="100" hidden></progress>
+      <p class="plan-goal mt-2 text-label font-normal text-on-surface-variant"></p>
+    </section>
+  </template>
+
+  <template id="nutrition-plan-chart-row">
+    <li class="min-w-0">
+      <div class="mb-2 flex flex-wrap justify-between gap-x-4 text-label">
+        <span class="plan-chart-day"></span>
+        <span class="plan-chart-value font-normal text-on-surface-variant tabular-nums"></span>
+      </div>
+      <svg class="block h-2 w-full rounded-md" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="100" height="6" class="fill-surface-container"/>
+        <rect class="plan-chart-bar fill-primary" width="0" height="6"/>
+      </svg>
+    </li>
+  </template>
+
+  <template id="nutrition-plan-meal-template">
+    <li class="min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest p-4 wrap-anywhere">
+      <p class="plan-meal-label text-label"></p>
+      <p class="plan-meal-name mt-2 text-body"></p>
+      <p class="plan-meal-kcal mt-2 text-label font-normal text-on-surface-variant tabular-nums" hidden></p>
     </li>
   </template>
 

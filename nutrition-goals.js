@@ -1,20 +1,21 @@
 "use strict";
 
+const nutritionGoalsKey = "mealsmart.nutritionGoals";
+const nutritionGoalFormat = new Intl.NumberFormat("ru", { maximumSignificantDigits: 17 });
+
 {
-  const storageKey = "mealsmart.nutritionGoals";
   const form = document.getElementById("nutrition-goals-form");
   const status = document.getElementById("nutrition-goals-status");
   const cardsContainer = document.getElementById("nutrition-goals-cards");
   const template = document.getElementById("nutrition-goal-template");
-  const stored = readSettings(storageKey);
-  const format = new Intl.NumberFormat("ru", { maximumSignificantDigits: 17 });
+  const stored = readSettings(nutritionGoalsKey);
 
   function validGoal(value) {
     return Number.isFinite(value) && value > 0;
   }
 
   function showSavedGoal({ saved, unit }, value) {
-    saved.textContent = validGoal(value) ? `Цель: ${format.format(value)} ${unit}` : "Цель не задана";
+    saved.textContent = validGoal(value) ? `Цель: ${nutritionGoalFormat.format(value)} ${unit}` : "Цель не задана";
   }
 
   const cards = Object.entries(nutritionMetrics).map(([key, { label, unit }]) => {
@@ -70,11 +71,12 @@
     }
 
     const goals = Object.fromEntries(draft.map(({ field, value }) => [field.key, value]));
-    if (writeSettings(storageKey, goals)) {
+    if (writeSettings(nutritionGoalsKey, goals)) {
       for (const { field, value } of draft) {
         showSavedGoal(field, value);
       }
       status.textContent = "Цели сохранены.";
+      document.dispatchEvent(new CustomEvent("mealsmart:nutrition-goals-updated", { detail: goals }));
     } else {
       status.textContent = "Цели не сохранены.";
     }

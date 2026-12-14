@@ -230,6 +230,7 @@ const mealEditorNutrition = document.querySelector("#meal-editor-nutrition");
 const mealEditorNote = document.querySelector("#meal-editor-note");
 const mealEditorSubmit = document.querySelector("#meal-editor-submit");
 const mealEditorCancel = document.querySelector("#meal-editor-cancel");
+const mealEditorRemove = document.querySelector("#meal-editor-remove");
 const storedMenu = readSettings(weekMenuKey);
 let editingSlot = null;
 let hasWeekMenu = Array.isArray(storedMenu);
@@ -383,6 +384,7 @@ function openMealEditor(slotIndex) {
   const options = getCurrentMealOptions()[type];
 
   mealEditorHeading.textContent = currentId ? "Заменить блюдо" : "Выбрать блюдо";
+  mealEditorRemove.hidden = !currentId;
   mealEditorContext.textContent = `${day} · ${mealLabels[type]}`;
   mealEditorRecipe.replaceChildren(new Option("Выберите блюдо", ""));
   for (const recipe of options.eligible) {
@@ -405,6 +407,20 @@ function openMealEditor(slotIndex) {
 mealEditorCancel.addEventListener("click", () => mealEditor.close());
 mealEditorRecipe.addEventListener("change", renderMealEditorNutrition);
 
+function updateMealSlot(recipeId) {
+  const entries = [...weekMenu];
+  entries[editingSlot] = recipeId;
+  mealEditor.close();
+  saveWeekMenu(entries);
+  weekGrid.querySelector(`[data-slot="${editingSlot}"] .meal-edit`).focus({ preventScroll: true });
+}
+
+mealEditorRemove.addEventListener("click", () => {
+  if (mealEditor.open && weekMenu[editingSlot]) {
+    updateMealSlot(null);
+  }
+});
+
 mealEditorForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!mealEditor.open) {
@@ -418,11 +434,7 @@ mealEditorForm.addEventListener("submit", (event) => {
     return;
   }
 
-  const entries = [...weekMenu];
-  entries[editingSlot] = selectedId;
-  mealEditor.close();
-  saveWeekMenu(entries);
-  weekGrid.querySelector(`[data-slot="${editingSlot}"] .meal-edit`).focus({ preventScroll: true });
+  updateMealSlot(selectedId);
 });
 
 document.querySelector("#generate-menu").addEventListener("click", () => {
