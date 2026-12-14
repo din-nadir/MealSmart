@@ -12,26 +12,11 @@
   const mealTemplate = document.getElementById("nutrition-plan-meal-template");
   const chartTemplate = document.getElementById("nutrition-plan-chart-row");
   const metricTemplate = document.getElementById("nutrition-plan-metric-template");
-  const percentFormat = new Intl.NumberFormat("ru", { style: "percent", maximumFractionDigits: 1 });
   let goals = readSettings(nutritionGoalsKey);
   let plan;
 
   daySelect.append(...weekDays.map((day, index) => new Option(day, index)));
   daySelect.selectedIndex = (new Date().getDay() + 6) % weekDays.length;
-
-  function describeMetric({ total, incomplete, demonstration }, unit) {
-    if (total === null) {
-      return "Нет данных";
-    }
-    const notes = [];
-    if (incomplete) {
-      notes.push("неполные данные");
-    }
-    if (demonstration) {
-      notes.push("демонстрационные значения");
-    }
-    return [`${nutritionFormat.format(total)} ${unit}`, ...notes].join(" · ");
-  }
 
   function renderDay(day) {
     const items = day.meals.map((meal, index) => {
@@ -40,7 +25,7 @@
       row.querySelector(".plan-meal-name").textContent = meal?.recipe.name ?? "Блюдо не запланировано";
       if (meal) {
         const kcal = row.querySelector(".plan-meal-kcal");
-        kcal.textContent = describeMetric(meal.nutrition.kcal, "ккал");
+        kcal.textContent = describeNutritionMetric(meal.nutrition.kcal, "ккал");
         kcal.hidden = false;
       }
       return row;
@@ -56,7 +41,7 @@
     const rows = plan.days.map((day, index) => {
       const row = chartTemplate.content.firstElementChild.cloneNode(true);
       const kcal = day.nutrition.kcal;
-      const summary = day.mealCount === 0 ? "Нет запланированных блюд" : describeMetric(kcal, "ккал");
+      const summary = day.mealCount === 0 ? "Нет запланированных блюд" : describeNutritionMetric(kcal, "ккал");
       const partialDay = day.mealCount > 0 && day.mealCount < mealTypes.length;
       row.querySelector(".plan-chart-day").textContent = weekDays[index];
       row.querySelector(".plan-chart-value").textContent = partialDay ? `${summary} · неполный план` : summary;
@@ -89,11 +74,7 @@
     }
 
     const progress = card.querySelector(".plan-progress");
-    const ratio = amount / goal;
-    const percentage = Number.isFinite(ratio * 100) ? percentFormat.format(ratio) : "больше 100 %";
-    progress.value = Math.min(ratio, 1) * 100;
-    progress.setAttribute("aria-label", `${nutritionMetrics[key].label}: ${percentage} дневной цели по плану`);
-    progress.hidden = false;
+    const percentage = renderNutritionProgress(progress, nutritionMetrics[key].label, amount, goal, "по плану");
     text.textContent = `${goalText} · ${percentage} по плану`;
   }
 
@@ -103,13 +84,13 @@
       const stats = nutrition[key];
       const average = averages?.[key];
       card.querySelector(".plan-label").textContent = label;
-      card.querySelector(".plan-total").textContent = `${averages ? "За неделю" : "За день"}: ${describeMetric(stats, unit)}`;
+      card.querySelector(".plan-total").textContent = `${averages ? "За неделю" : "За день"}: ${describeNutritionMetric(stats, unit)}`;
       if (average) {
         const line = card.querySelector(".plan-average");
         line.hidden = false;
         line.textContent = average.value === null
           ? "В среднем за день: нет полных данных"
-          : `В среднем за день: ${describeMetric({ total: average.value, demonstration: average.demonstration }, unit)} · дней в расчёте: ${average.dayCount}`;
+          : `В среднем за день: ${describeNutritionMetric({ total: average.value, demonstration: average.demonstration }, unit)} · дней в расчёте: ${average.dayCount}`;
       }
       renderGoal(card, key, stats, average);
       return card;

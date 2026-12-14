@@ -167,7 +167,7 @@ function calculateRecipeNutrition(recipe, servings, catalog = ingredientNutritio
   return metrics;
 }
 
-function sumPlannedNutrition(meals) {
+function sumNutrition(meals) {
   return Object.fromEntries(Object.keys(nutritionMetrics).map((key) => {
     const known = meals.filter((meal) => meal[key].total !== null);
     return [key, {
@@ -176,6 +176,15 @@ function sumPlannedNutrition(meals) {
       demonstration: known.some((meal) => meal[key].demonstration),
     }];
   }));
+}
+
+function averageCompleteNutrition(days, key) {
+  const complete = days.map((day) => day[key]).filter(({ total, incomplete }) => total !== null && !incomplete);
+  return {
+    value: complete.length ? complete.reduce((sum, metric) => sum + metric.total, 0) / complete.length : null,
+    dayCount: complete.length,
+    demonstration: complete.some((metric) => metric.demonstration),
+  };
 }
 
 function analyzePlannedNutrition(entries, recipesById, mealsPerDay) {
@@ -189,17 +198,38 @@ function analyzePlannedNutrition(entries, recipesById, mealsPerDay) {
     days.push({
       meals,
       mealCount: plannedMeals.length,
-      nutrition: sumPlannedNutrition(plannedMeals.map((meal) => meal.nutrition)),
+      nutrition: sumNutrition(plannedMeals.map((meal) => meal.nutrition)),
     });
   }
 
   const plannedDays = days.filter((day) => day.mealCount > 0);
-  const week = sumPlannedNutrition(plannedDays.map((day) => day.nutrition));
-  const averages = Object.fromEntries(Object.keys(nutritionMetrics).map((key) => {
-    const complete = plannedDays.map((day) => day.nutrition[key]).filter(({ total, incomplete }) =>
-      total !== null && !incomplete);
-    const value = complete.length ? complete.reduce((sum, metric) => sum + metric.total, 0) / complete.length : null;
-    return [key, { value, dayCount: complete.length, demonstration: complete.some((metric) => metric.demonstration) }];
-  }));
+  const dailyTotals = plannedDays.map((day) => day.nutrition);
+  const week = sumNutrition(dailyTotals);
+  const averages = Object.fromEntries(Object.keys(nutritionMetrics).map((key) =>
+    [key, averageCompleteNutrition(dailyTotals, key)]));
   return { days, week, averages, plannedDayCount: plannedDays.length };
+}
+
+function loggedProductBasis(productId) {
+  const entry = ingredientNutrition[productId];
+  return Object.fromEntries(Object.keys(nutritionMetrics).map((key) => {
+    const value = entry.per100g[key];
+    return [key, {
+      total: value === null ? null : value * entry.basis.gramsPerUnit / 100,
+      incomplete: value === null,
+      demonstration: value !== null && entry.source?.demonstration === true,
+    }];
+  }));
+}
+
+function scaleLoggedNutrition(basis, quantity) {
+  return Object.fromEntries(Object.entries(basis).map(([key, metric]) => [
+    key, { ...metric, total: metric.total === null ? null : metric.total * quantity },
+  ]));
+}
+
+function manualLoggedNutrition(values) {
+  return Object.fromEntries(Object.keys(nutritionMetrics).map((key) => [
+    key, { total: values[key], incomplete: values[key] === null, demonstration: false },
+  ]));
 }

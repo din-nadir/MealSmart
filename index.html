@@ -60,6 +60,7 @@
   <script src="price-editor.js" defer></script>
   <script src="delivery.js" defer></script>
   <script src="price-comparison.js" defer></script>
+  <script src="nutrition-diary.js" defer></script>
   <script src="home.js" defer></script>
   <script src="navigation.js" defer></script>
 </head>
@@ -510,7 +511,12 @@
     </div>
 
     <section class="min-w-0" id="nutrition" data-panel aria-labelledby="nutrition-heading" hidden>
-      <h2 class="text-headline" id="nutrition-heading">Питание и КБЖУ</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-headline" id="nutrition-heading">Питание и КБЖУ</h2>
+        <a class="inline-flex min-h-11 min-w-11 items-center rounded-md px-2 text-label text-primary
+                  hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary"
+           href="#nutrition-diary">Открыть дневник</a>
+      </div>
       <section class="mt-6 min-w-0" aria-labelledby="nutrition-plan-heading">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <h3 class="m-0 text-title" id="nutrition-plan-heading">Запланированное питание</h3>
@@ -556,8 +562,113 @@
           <p class="text-label text-on-surface-variant" id="nutrition-goals-status" role="status"></p>
         </div>
       </form>
+      <section class="mt-8 min-w-0 scroll-mt-4" id="nutrition-diary" aria-labelledby="nutrition-diary-heading">
+        <h3 class="m-0 text-title" id="nutrition-diary-heading">Дневник питания</h3>
+        <p class="mt-2 text-body text-on-surface-variant">Записывайте то, что съели, и сравнивайте записи с планом и дневными целями.</p>
+        <div class="mt-4 grid items-end gap-4 sm:grid-cols-2">
+          <div class="min-w-0">
+            <label class="mb-2 block text-label" for="diary-date">Дата</label>
+            <input class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-2 py-2 text-body
+                          focus-visible:outline-2 focus-visible:outline-primary"
+                   id="diary-date" type="date">
+          </div>
+          <div class="min-w-0">
+            <label class="mb-2 block text-label" for="diary-history">История записей</label>
+            <select class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-2 py-2 text-body
+                           focus-visible:outline-2 focus-visible:outline-primary"
+                    id="diary-history"></select>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+          <button class="min-h-11 min-w-11 rounded-lg border border-primary bg-primary px-4 py-2 text-label text-on-primary
+                         hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  id="diary-add" type="button">Добавить запись</button>
+          <p class="text-label font-normal text-on-surface-variant" id="diary-status" role="status"></p>
+        </div>
+        <p class="mt-4 text-body text-on-surface-variant" id="diary-empty">Нет записей</p>
+        <ul class="mt-4 grid list-none gap-2 p-0 empty:hidden" id="diary-entries"></ul>
+
+        <h4 class="mt-6 mb-0 text-title">Фактическое КБЖУ за день</h4>
+        <div class="mt-2 grid gap-4 sm:grid-cols-2" id="diary-daily-metrics"></div>
+        <details class="mt-6 rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+          <summary class="min-h-11 cursor-pointer rounded-md py-2 text-title focus-visible:outline-2 focus-visible:outline-primary">
+            Недельная статистика
+          </summary>
+          <p class="mt-2 text-body text-on-surface-variant" id="diary-week-period"></p>
+          <p class="mt-2 text-label font-normal text-on-surface-variant" id="diary-week-note"></p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2" id="diary-week-metrics"></div>
+          <h4 class="mt-6 mb-0 text-title">Калории по дням</h4>
+          <div class="mt-2 flex flex-wrap gap-4 text-label">
+            <span><span class="me-2 inline-block size-2 rounded-sm bg-outline" aria-hidden="true"></span>План</span>
+            <span><span class="me-2 inline-block size-2 rounded-sm bg-primary" aria-hidden="true"></span>Факт</span>
+          </div>
+          <ul class="mt-4 grid list-none gap-4 p-0" id="diary-week-chart"></ul>
+        </details>
+      </section>
     </section>
   </main>
+
+  <dialog class="m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-[32rem] overflow-auto rounded-2xl
+                 border border-outline-variant bg-surface-container p-4 text-on-surface shadow-level-2 backdrop:bg-scrim/50 sm:p-6"
+          id="diary-editor" aria-labelledby="diary-editor-heading">
+    <form class="grid gap-4" id="diary-editor-form" novalidate>
+      <h2 class="text-headline" id="diary-editor-heading">Добавить запись</h2>
+      <p class="text-label font-normal text-on-surface-variant" id="diary-editor-date"></p>
+      <p class="text-body font-semibold wrap-anywhere" id="diary-editor-entry-name" hidden></p>
+      <div id="diary-editor-kind-field">
+        <label class="mb-2 block text-label" for="diary-editor-kind">Что записать</label>
+        <select class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-2 py-2 text-body
+                       focus-visible:outline-2 focus-visible:outline-primary"
+                id="diary-editor-kind">
+          <option value="plan">Блюдо из плана</option>
+          <option value="recipe">Блюдо из каталога</option>
+          <option value="product">Продукт из справочника</option>
+          <option value="manual">Продукт или перекус вручную</option>
+        </select>
+      </div>
+      <div id="diary-editor-item-field">
+        <label class="mb-2 block text-label" for="diary-editor-item">Блюдо</label>
+        <select class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-2 py-2 text-body
+                       focus-visible:outline-2 focus-visible:outline-primary"
+                id="diary-editor-item"></select>
+        <p class="mt-2 text-label font-normal text-on-surface-variant" id="diary-editor-item-note" hidden></p>
+      </div>
+      <div id="diary-editor-name-field" hidden>
+        <label class="mb-2 block text-label" for="diary-editor-name">Название</label>
+        <input class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-2 py-2 text-body
+                      focus-visible:outline-2 focus-visible:outline-primary" id="diary-editor-name" type="text">
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <label class="mb-2 block text-label" for="diary-editor-quantity" id="diary-editor-quantity-label">Порции</label>
+          <input class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-2 py-2 text-body
+                        focus-visible:outline-2 focus-visible:outline-primary"
+                 id="diary-editor-quantity" type="number" step="any" inputmode="decimal">
+        </div>
+        <div id="diary-editor-unit-field" hidden>
+          <label class="mb-2 block text-label" for="diary-editor-unit">Единица</label>
+          <select class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-2 py-2 text-body
+                         focus-visible:outline-2 focus-visible:outline-primary" id="diary-editor-unit">
+            <option value="г">г</option><option value="мл">мл</option><option value="шт.">шт.</option>
+          </select>
+        </div>
+      </div>
+      <fieldset id="diary-editor-manual" hidden>
+        <legend class="text-label">КБЖУ за съеденное количество</legend>
+        <p class="mt-2 text-label font-normal text-on-surface-variant">Оставьте неизвестные показатели пустыми.</p>
+        <div class="mt-2 grid gap-2 sm:grid-cols-2" id="diary-editor-manual-fields"></div>
+      </fieldset>
+      <p class="text-label text-error" id="diary-editor-error" role="alert" hidden></p>
+      <div class="flex flex-wrap gap-2">
+        <button class="min-h-11 min-w-11 rounded-lg border border-primary bg-primary px-4 py-2 text-label text-on-primary
+                       hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary"
+                id="diary-editor-save" type="submit">Сохранить</button>
+        <button class="min-h-11 min-w-11 rounded-lg border border-outline px-4 py-2 text-label text-primary
+                       hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary"
+                id="diary-editor-cancel" type="button">Отмена</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog class="meal-editor m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overflow-auto
       rounded-2xl border border-outline-variant bg-surface-container p-4 text-on-surface
@@ -937,6 +1048,35 @@
             disabled:text-on-surface-variant border-outline bg-surface-container-lowest text-primary
             enabled:hover:border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container" type="button" hidden>Удалить</button>
       </div>
+    </li>
+  </template>
+
+  <template id="diary-manual-input-template">
+    <div class="min-w-0">
+      <label class="mb-2 block text-label"></label>
+      <input class="min-h-11 w-full min-w-0 rounded-lg border border-outline bg-surface-container-lowest px-2 py-2 text-body
+                    focus-visible:outline-2 focus-visible:outline-primary" type="number" step="any" min="0" inputmode="decimal">
+    </div>
+  </template>
+
+  <template id="diary-entry-template">
+    <li class="min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-4 wrap-anywhere">
+      <p class="diary-entry-name text-body font-semibold"></p>
+      <p class="diary-entry-amount mt-2 text-label font-normal text-on-surface-variant"></p>
+      <p class="diary-entry-nutrition mt-2 text-label font-normal text-on-surface-variant"></p>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <button class="diary-entry-edit min-h-11 min-w-11 rounded-lg border border-outline px-2 text-label text-primary
+                       hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-primary" type="button">Изменить</button>
+        <button class="diary-entry-remove min-h-11 min-w-11 rounded-lg border border-outline px-2 text-label text-error
+                       hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-error" type="button">Удалить</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="diary-chart-day-template">
+    <li class="min-w-0 border-t border-outline-variant pt-2">
+      <p class="diary-chart-day text-label"></p>
+      <div class="mt-2 grid gap-2 sm:grid-cols-2"></div>
     </li>
   </template>
 

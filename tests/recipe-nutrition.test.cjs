@@ -11,8 +11,11 @@ const context = vm.createContext({});
 for (const file of ["recipes.js", "nutrition.js"]) {
   vm.runInContext(readFileSync(path.join(__dirname, "..", file), "utf8"), context, { filename: file });
 }
-const { recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition } = vm.runInContext(
-  "({ recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition })", context,
+const {
+  recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition,
+  sumNutrition, averageCompleteNutrition, loggedProductBasis, scaleLoggedNutrition, manualLoggedNutrition,
+} = vm.runInContext(
+  "({ recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition, sumNutrition, averageCompleteNutrition, loggedProductBasis, scaleLoggedNutrition, manualLoggedNutrition })", context,
 );
 
 const nutrientKeys = ["kcal", "protein", "fat", "carbs"];
@@ -161,4 +164,42 @@ test("an empty plan has no totals or averages", () => {
     assert.equal(plan.averages[key].value, null);
     assert.equal(plan.averages[key].dayCount, 0);
   }
+});
+
+test("diary saves 1.5 portions and a manual snack with their own nutrition basis", () => {
+  const serving = manualLoggedNutrition({ kcal: 400, protein: 20, fat: 12, carbs: 53 });
+  const dish = scaleLoggedNutrition(serving, 1.5);
+  const snack = manualLoggedNutrition({ kcal: 150, protein: 5, fat: 6, carbs: 19 });
+  const day = sumNutrition([dish, snack]);
+  for (const [index, expected] of [750, 35, 24, 98.5].entries()) {
+    almostEqual(day[nutrientKeys[index]].total, expected);
+  }
+  assert.equal(serving.protein.total, 20);
+
+  const missingProtein = manualLoggedNutrition({ kcal: 150, protein: null, fat: 6, carbs: 19 });
+  const partial = sumNutrition([dish, missingProtein]);
+  almostEqual(partial.kcal.total, 750);
+  assert.equal(partial.kcal.incomplete, false);
+  almostEqual(partial.protein.total, 30);
+  assert.equal(partial.protein.incomplete, true);
+});
+
+test("diary product entries use their catalog units and preserve missing values", () => {
+  almostEqual(scaleLoggedNutrition(loggedProductBasis("milk"), 250).kcal.total, 157.075);
+  almostEqual(scaleLoggedNutrition(loggedProductBasis("eggs"), 2).kcal.total, 143);
+  assert.equal(scaleLoggedNutrition(loggedProductBasis("berries"), 50).kcal.total, null);
+  assert.equal(scaleLoggedNutrition(loggedProductBasis("water"), 100).kcal.total, 0);
+});
+
+test("weekly diary average uses complete recorded days and distinguishes missing from zero", () => {
+  const calories = (kcal) => sumNutrition([manualLoggedNutrition({ kcal, protein: null, fat: null, carbs: null })]);
+  const monday = calories(750);
+  const wednesday = calories(1250);
+  const empty = sumNutrition([]);
+  const days = [monday, empty, wednesday, empty, empty, empty, empty];
+  almostEqual(sumNutrition(days).kcal.total, 2000);
+  const average = averageCompleteNutrition(days, "kcal");
+  almostEqual(average.value, 1000);
+  assert.equal(average.dayCount, 2);
+  assert.equal(averageCompleteNutrition([empty, calories(0)], "kcal").dayCount, 1);
 });

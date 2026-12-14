@@ -137,12 +137,36 @@ const mealEditTemplate = document.querySelector("#meal-edit-template");
 const recipeTemplate = document.querySelector("#recipe-template");
 const recipeNutritionTemplate = document.querySelector("#recipe-nutrition-template");
 const nutritionFormat = new Intl.NumberFormat("ru", { maximumFractionDigits: 1 });
+const nutritionPercentFormat = new Intl.NumberFormat("ru", { style: "percent", maximumFractionDigits: 1 });
 const recipeLists = new Map(
   Array.from(document.querySelectorAll(".recipe-list[data-meal]"), (list) => [list.dataset.meal, list]),
 );
 
 function formatServings(people) {
   return `${quantityFormat.format(people)} ${servingLabels[servingPlural.select(people)]}`;
+}
+
+function describeNutritionMetric({ total, incomplete, demonstration }, unit) {
+  if (total === null) {
+    return "Нет данных";
+  }
+  const notes = [];
+  if (incomplete) {
+    notes.push("неполные данные");
+  }
+  if (demonstration) {
+    notes.push("демонстрационные значения");
+  }
+  return [`${nutritionFormat.format(total)} ${unit}`, ...notes].join(" · ");
+}
+
+function renderNutritionProgress(progress, label, amount, goal, context) {
+  const ratio = amount / goal;
+  const percentage = Number.isFinite(ratio * 100) ? nutritionPercentFormat.format(ratio) : "больше 100 %";
+  progress.value = Math.min(ratio, 1) * 100;
+  progress.setAttribute("aria-label", `${label}: ${percentage} дневной цели, ${context}`);
+  progress.hidden = false;
+  return percentage;
 }
 
 function createRecipeNutrition(recipe, people) {
