@@ -13,12 +13,53 @@ for (const file of ["recipes.js", "nutrition.js"]) {
 }
 const {
   recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition,
-  sumNutrition, averageCompleteNutrition, loggedProductBasis, scaleLoggedNutrition, manualLoggedNutrition,
+  sumNutrition, averageCompleteNutrition, loggedProductBasis, scaleLoggedNutrition, manualLoggedNutrition, nutritionChartWidth,
 } = vm.runInContext(
-  "({ recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition, sumNutrition, averageCompleteNutrition, loggedProductBasis, scaleLoggedNutrition, manualLoggedNutrition })", context,
+  "({ recipes, ingredientNutrition, calculateRecipeNutrition, analyzePlannedNutrition, sumNutrition, averageCompleteNutrition, loggedProductBasis, scaleLoggedNutrition, manualLoggedNutrition, nutritionChartWidth })", context,
 );
 
 const nutrientKeys = ["kcal", "protein", "fat", "carbs"];
+
+test("overflow is isolated by nutrient and propagated from the day to the week", () => {
+  const record = manualLoggedNutrition({ kcal: 1e308, protein: 5, fat: 0, carbs: null });
+  const day = sumNutrition([record, record]);
+  assert.equal(day.kcal.total, null);
+  assert.equal(day.kcal.overflow, true);
+  assert.equal(day.kcal.incomplete, true);
+  assert.equal(day.protein.total, 10);
+  assert.equal(day.fat.total, 0);
+  assert.equal(day.carbs.total, null);
+  assert.equal(sumNutrition([day, record]).kcal.overflow, true);
+});
+
+test("corrupt amounts are excluded and known zero remains distinguishable", () => {
+  const calories = (kcal) => manualLoggedNutrition({ kcal });
+  for (const amount of [NaN, Infinity, -Infinity, -1, undefined, "10", null]) {
+    const result = sumNutrition([calories(amount), calories(0)]).kcal;
+    assert.equal(result.total, 0);
+    assert.equal(result.incomplete, true);
+    assert.equal(result.overflow, false);
+    assert.equal(averageCompleteNutrition([calories(amount)], "kcal").value, null);
+  }
+});
+
+test("weekly averages remain finite when complete days overflow the weekly sum", () => {
+  const first = manualLoggedNutrition({ kcal: 1e308 });
+  const second = manualLoggedNutrition({ kcal: 1.6e308 });
+  assert.equal(sumNutrition([first, second]).kcal.overflow, true);
+  const average = averageCompleteNutrition([first, second], "kcal");
+  assert.equal(average.dayCount, 2);
+  assert.equal(average.value / 1e308, 1.3);
+});
+
+test("chart widths stay finite for zero, missing, invalid and huge values", () => {
+  for (const value of [null, undefined, NaN, Infinity, -Infinity, -1, 0]) {
+    assert.equal(nutritionChartWidth(value, 1e308), 0);
+    assert.equal(nutritionChartWidth(10, value), 0);
+  }
+  assert.equal(nutritionChartWidth(5e307, 1e308), 50);
+  assert.equal(nutritionChartWidth(1e308, 1e308), 100);
+});
 const recipeById = (id) => recipes.find((recipe) => recipe.id === id);
 const almostEqual = (actual, expected) => {
   assert.equal(typeof actual, "number");

@@ -167,21 +167,42 @@ function calculateRecipeNutrition(recipe, servings, catalog = ingredientNutritio
   return metrics;
 }
 
+function validNutritionValue(value) {
+  return Number.isFinite(value) && value >= 0;
+}
+
+function nutritionChartWidth(value, maximum) {
+  if (!validNutritionValue(value) || !validNutritionValue(maximum) || maximum === 0) {
+    return 0;
+  }
+  return Math.min(value / maximum, 1) * 100;
+}
+
 function sumNutrition(meals) {
   return Object.fromEntries(Object.keys(nutritionMetrics).map((key) => {
-    const known = meals.filter((meal) => meal[key].total !== null);
+    const metrics = meals.map((meal) => meal?.[key]);
+    const known = metrics.filter((metric) => validNutritionValue(metric?.total));
+    const sum = known.reduce((total, metric) => total + metric.total, 0);
+    const overflow = !Number.isFinite(sum) || metrics.some((metric) => metric?.overflow);
     return [key, {
-      total: known.length ? known.reduce((sum, meal) => sum + meal[key].total, 0) : null,
-      incomplete: meals.some((meal) => meal[key].incomplete),
-      demonstration: known.some((meal) => meal[key].demonstration),
+      total: known.length && !overflow ? sum : null,
+      incomplete: overflow || known.length < metrics.length || metrics.some((metric) => metric?.incomplete),
+      demonstration: known.some((metric) => metric.demonstration),
+      overflow,
     }];
   }));
 }
 
 function averageCompleteNutrition(days, key) {
-  const complete = days.map((day) => day[key]).filter(({ total, incomplete }) => total !== null && !incomplete);
+  const complete = days.map((day) => day?.[key]).filter((metric) =>
+    validNutritionValue(metric?.total) && !metric.incomplete && !metric.overflow);
+  const sum = complete.reduce((total, metric) => total + metric.total, 0);
+  // A mean can fit within the numeric range even when the sum does not.
+  const mean = !complete.length ? null : Number.isFinite(sum) ? sum / complete.length : complete.reduce(
+    (average, { total }, index) => average + (total - average) / (index + 1), 0,
+  );
   return {
-    value: complete.length ? complete.reduce((sum, metric) => sum + metric.total, 0) / complete.length : null,
+    value: mean,
     dayCount: complete.length,
     demonstration: complete.some((metric) => metric.demonstration),
   };

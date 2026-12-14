@@ -173,7 +173,7 @@
     const values = {};
     for (const [key, field] of Object.entries(manualInputs)) {
       const value = field.valueAsNumber;
-      if (field.validity.badInput || (field.value !== "" && (!Number.isFinite(value) || value < 0))) {
+      if (field.validity.badInput || (field.value !== "" && !validNutritionValue(value))) {
         reportError("Введите число от нуля или оставьте поле пустым.", field);
         return null;
       }
@@ -201,7 +201,7 @@
       }
     }
     const nutrition = scaleLoggedNutrition(base.basis, amount);
-    if (Object.values(nutrition).some(({ total }) => total !== null && !Number.isFinite(total))) {
+    if (Object.values(nutrition).some(({ total }) => total !== null && !validNutritionValue(total))) {
       reportError("Количество слишком велико для расчёта.", quantity);
       return null;
     }
@@ -281,7 +281,7 @@
     row.querySelector(".plan-chart-day").textContent = label;
     row.querySelector(".plan-chart-value").textContent = absent ?? describeNutritionMetric(metric, "ккал");
     const bar = row.querySelector(".plan-chart-bar");
-    bar.setAttribute("width", maximum > 0 && metric?.total != null ? metric.total / maximum * 100 : 0);
+    bar.setAttribute("width", nutritionChartWidth(metric?.total, maximum));
     if (metric?.incomplete) {
       bar.setAttribute("opacity", "0.55");
     }
@@ -316,8 +316,9 @@
     });
     byId("diary-week-metrics").replaceChildren(...stats);
 
-    const maximum = Math.max(0, ...days.flatMap((day, index) =>
-      [day.nutrition.kcal.total ?? 0, plan?.days[index].nutrition.kcal.total ?? 0]));
+    const calories = days.flatMap((day, index) =>
+      [day.nutrition.kcal.total, plan?.days[index].nutrition.kcal.total]);
+    const maximum = Math.max(0, ...calories.filter(validNutritionValue));
     const rows = days.map((day, index) => {
       const row = byId("diary-chart-day-template").content.firstElementChild.cloneNode(true);
       row.querySelector(".diary-chart-day").textContent = weekDays[index];

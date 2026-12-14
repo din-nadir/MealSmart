@@ -146,8 +146,11 @@ function formatServings(people) {
   return `${quantityFormat.format(people)} ${servingLabels[servingPlural.select(people)]}`;
 }
 
-function describeNutritionMetric({ total, incomplete, demonstration }, unit) {
-  if (total === null) {
+function describeNutritionMetric({ total, incomplete, demonstration, overflow } = {}, unit) {
+  if (overflow) {
+    return "Сумма превышает предел расчёта";
+  }
+  if (!validNutritionValue(total)) {
     return "Нет данных";
   }
   const notes = [];

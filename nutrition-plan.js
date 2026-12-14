@@ -37,7 +37,7 @@
   }
 
   function renderWeek() {
-    const maximum = Math.max(0, ...plan.days.map((day) => day.nutrition.kcal.total ?? 0));
+    const maximum = Math.max(0, ...plan.days.map((day) => day.nutrition.kcal.total).filter(validNutritionValue));
     const rows = plan.days.map((day, index) => {
       const row = chartTemplate.content.firstElementChild.cloneNode(true);
       const kcal = day.nutrition.kcal;
@@ -46,7 +46,7 @@
       row.querySelector(".plan-chart-day").textContent = weekDays[index];
       row.querySelector(".plan-chart-value").textContent = partialDay ? `${summary} · неполный план` : summary;
       const bar = row.querySelector(".plan-chart-bar");
-      bar.setAttribute("width", maximum > 0 && kcal.total !== null ? 100 * kcal.total / maximum : 0);
+      bar.setAttribute("width", nutritionChartWidth(kcal.total, maximum));
       if (partialDay || kcal.incomplete) {
         bar.setAttribute("opacity", "0.55");
       }

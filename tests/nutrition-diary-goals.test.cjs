@@ -18,7 +18,7 @@ class Element extends EventTarget {
 
   get valueAsNumber() { return this.value === "" ? NaN : Number(this.value); }
   get content() { return { firstElementChild: new Element() }; }
-  get childNodes() { return this.children; }
+  get childNodes() { return [...this.fields.values(), ...this.children]; }
   querySelector(key) {
     if (!this.fields.has(key)) this.fields.set(key, new Element());
     return this.fields.get(key);
@@ -109,4 +109,41 @@ test("all goal cards follow diary edits, selected dates and a fresh load from st
   field("diary-entries").children[0].querySelector(".diary-entry-remove").fire("click");
   assert.deepEqual(percentages(), [0, 0, 0, 0]);
   assert.ok(texts().every((text) => text === "Нет данных о потреблении"));
+});
+
+test("diary displays the calculation limit and renders finite SVG widths", () => {
+  const storage = new Map();
+  const today = loadDiary(storage)("diary-date").value;
+  const record = (id, kcal) => ({
+    id, date: today, kind: "manual", name: "Тестовая запись", unit: "г", quantity: 1,
+    nutrition: Object.fromEntries(Object.entries({ kcal, protein: 5, fat: 0, carbs: null })
+      .map(([key, total]) => [key, { total, incomplete: total === null }])),
+  });
+
+  for (const [records, expectedWidth, expectedText] of [
+    [[record("first", 1e308), record("second", 1e308)], "0", /предел расчёта/],
+    [[record("first", 1e308)], "100", /ккал/],
+    [[record("first", 0)], "0", /0 ккал/],
+    [[record("first", "Infinity")], "0", /Нет данных/],
+    [[], "0", /Нет записей/],
+  ]) {
+    storage.set("mealsmart.nutritionDiary", JSON.stringify(records));
+    const field = loadDiary(storage);
+    for (const id of ["diary-daily-metrics", "diary-week-metrics"]) {
+      const text = field(id).children[0].querySelector(".plan-total").textContent;
+      assert.doesNotMatch(text, /NaN|Infinity|∞/);
+      if (records.length) assert.match(text, expectedText);
+    }
+    const chartRows = field("diary-week-chart").children;
+    for (const row of chartRows) {
+      const series = row.querySelector("div").children;
+      for (const group of series) {
+        const bar = group.children.find((element) => element.attributes.has("width"));
+        assert.ok(["0", "100"].includes(bar.attributes.get("width")));
+      }
+    }
+    const actual = chartRows[(new Date().getDay() + 6) % 7].querySelector("div").children[1];
+    assert.match(actual.children[1].textContent, expectedText);
+    assert.equal(actual.children[2].attributes.get("width"), expectedWidth);
+  }
 });
