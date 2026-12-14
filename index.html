@@ -54,6 +54,7 @@
   <script src="prices.js" defer></script>
   <script src="menu.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="nutrition-goals.js" defer></script>
   <script src="shopping.js" defer></script>
   <script src="price-editor.js" defer></script>
   <script src="delivery.js" defer></script>
@@ -507,9 +508,20 @@
       </section>
     </div>
 
-    <section class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6" id="nutrition" data-panel aria-labelledby="nutrition-heading" hidden>
+    <section class="min-w-0" id="nutrition" data-panel aria-labelledby="nutrition-heading" hidden>
       <h2 class="text-headline" id="nutrition-heading">Питание и КБЖУ</h2>
-      <p class="mt-4 text-on-surface-variant">Здесь будут дневные цели, расчёт калорий и БЖУ по меню и дневник питания.</p>
+      <form class="mt-6" id="nutrition-goals-form" aria-labelledby="nutrition-goals-heading"
+            aria-describedby="nutrition-goals-help" novalidate>
+        <h3 class="m-0 text-title" id="nutrition-goals-heading">Дневные цели</h3>
+        <p class="mt-2 text-body text-on-surface-variant" id="nutrition-goals-help">Задайте свои значения. Чтобы убрать цель, очистите поле и сохраните изменения.</p>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2" id="nutrition-goals-cards"></div>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+          <button class="min-h-11 min-w-11 rounded-lg border border-primary bg-primary px-4 py-2 text-label text-on-primary
+                         hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  type="submit">Сохранить цели</button>
+          <p class="text-label text-on-surface-variant" id="nutrition-goals-status" role="status"></p>
+        </div>
+      </form>
     </section>
   </main>
 
@@ -889,6 +901,21 @@
             enabled:hover:border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container" type="button" hidden>Удалить</button>
       </div>
     </li>
+  </template>
+
+  <template id="nutrition-goal-template">
+    <section class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6">
+      <h4 class="goal-heading m-0 text-title"></h4>
+      <p class="goal-saved mt-2 text-body text-on-surface-variant wrap-anywhere"></p>
+      <div class="mt-4 h-2 rounded-md bg-surface-container ring-1 ring-outline-variant" aria-hidden="true"></div>
+      <p class="mt-2 text-label font-normal text-on-surface-variant">Нет данных о потреблении</p>
+      <label class="mt-4 mb-2 block text-label"></label>
+      <input class="min-h-11 w-full min-w-11 rounded-lg border border-outline bg-surface-container-lowest px-4 py-2
+                    font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2
+                    focus-visible:outline-primary aria-[invalid=true]:border-error"
+             type="number" step="any" inputmode="decimal" autocomplete="off">
+      <p class="goal-error mt-2 text-label font-normal text-error" hidden>Введите число больше нуля.</p>
+    </section>
   </template>
 
   <template id="recipe-nutrition-template">

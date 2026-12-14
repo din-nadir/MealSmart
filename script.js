@@ -25,8 +25,10 @@ function readSettings(key) {
 function writeSettings(key, settings) {
   try {
     localStorage.setItem(key, JSON.stringify(settings));
+    return true;
   } catch {
     showStorageError();
+    return false;
   }
 }
 
