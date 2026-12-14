@@ -532,6 +532,7 @@
               pr-8" id="meal-editor-recipe" required></select>
         </div>
       </div>
+      <div id="meal-editor-nutrition" aria-live="polite" class="empty:hidden"></div>
       <p class="help mt-4 text-label font-normal text-on-surface-variant" id="meal-editor-note" hidden></p>
       <div class="actions">
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
@@ -890,6 +891,27 @@
     </li>
   </template>
 
+  <template id="recipe-nutrition-template">
+    <div class="min-w-0 rounded-lg border border-outline-variant bg-surface-container p-2 text-label text-on-surface
+                [overflow-wrap:normal] sm:p-4">
+      <p class="font-semibold text-primary">КБЖУ · ориентировочно</p>
+      <p class="mt-2 font-semibold">На порцию</p>
+      <dl class="nutrition-portion m-0 mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-2"></dl>
+      <p class="mt-2 border-t border-outline-variant pt-2 font-semibold">
+        Всего · <span class="nutrition-servings font-normal"></span>
+      </p>
+      <dl class="nutrition-total m-0 mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,5rem),1fr))] gap-2"></dl>
+      <template class="nutrition-metric">
+        <div class="min-w-0">
+          <dt class="font-normal text-on-surface-variant"></dt>
+          <dd class="m-0 font-semibold tabular-nums wrap-anywhere"></dd>
+        </div>
+      </template>
+      <p class="nutrition-warning mt-2 text-label text-error" hidden></p>
+      <p class="nutrition-demo mt-2 text-label text-on-surface-variant" hidden>В расчёте использованы демонстрационные значения.</p>
+    </div>
+  </template>
+
   <template id="recipe-template">
     <details class="recipe group min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest">
       <summary class="relative grid min-h-11 min-w-11 cursor-pointer list-none content-center gap-2 rounded-lg py-2 pr-10 pl-4
@@ -904,6 +926,7 @@
       </summary>
       <div class="recipe-content grid gap-2 border-t border-outline-variant p-4 text-body wrap-anywhere">
         <p class="recipe-meals text-label font-normal text-on-surface-variant"></p>
+        <div class="recipe-nutrition min-w-0"></div>
         <h4 class="mt-2 mb-0 text-label text-on-surface">Ингредиенты</h4>
         <ul class="recipe-ingredients m-0 list-none p-0
             [&>li]:grid [&>li]:grid-cols-[minmax(0,1fr)_minmax(0,auto)] [&>li]:gap-2 [&>li]:py-2

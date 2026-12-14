@@ -127,3 +127,42 @@ const ingredientNutrition = {
       conversionNote: "Справочное приближение USGS для плотности воды.",
     }),
 };
+
+const nutritionMetrics = {
+  kcal: { label: "Калории", unit: "ккал" },
+  protein: { label: "Белки", unit: "г" },
+  fat: { label: "Жиры", unit: "г" },
+  carbs: { label: "Углеводы", unit: "г" },
+};
+
+// Источник демонстрационного значения помечается source.demonstration = true.
+function calculateRecipeNutrition(recipe, servings, catalog = ingredientNutrition) {
+  const metrics = {};
+  for (const metric of Object.keys(nutritionMetrics)) {
+    let sum = null;
+    let incomplete = false;
+    let demonstration = false;
+    for (const { productId, quantity } of recipe.ingredients) {
+      if (quantity === 0) {
+        continue;
+      }
+      const entry = catalog[productId];
+      const value = entry?.per100g?.[metric];
+      const gramsPerUnit = entry?.basis?.gramsPerUnit;
+      if (!Number.isFinite(value) || !Number.isFinite(gramsPerUnit)) {
+        incomplete = true;
+        continue;
+      }
+      sum = (sum ?? 0) + value * quantity * gramsPerUnit / 100;
+      demonstration ||= entry.source?.demonstration === true;
+    }
+    const perServing = sum === null ? null : sum / recipe.baseServings;
+    metrics[metric] = {
+      perServing,
+      total: perServing === null ? null : perServing * servings,
+      incomplete,
+      demonstration,
+    };
+  }
+  return metrics;
+}

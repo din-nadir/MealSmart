@@ -133,14 +133,52 @@ const weekMealTemplate = document.querySelector("#week-meal-template");
 const weekEmptyTemplate = document.querySelector("#week-empty-template");
 const mealEditTemplate = document.querySelector("#meal-edit-template");
 const recipeTemplate = document.querySelector("#recipe-template");
+const recipeNutritionTemplate = document.querySelector("#recipe-nutrition-template");
+const nutritionFormat = new Intl.NumberFormat("ru", { maximumFractionDigits: 1 });
 const recipeLists = new Map(
   Array.from(document.querySelectorAll(".recipe-list[data-meal]"), (list) => [list.dataset.meal, list]),
 );
 
+function formatServings(people) {
+  return `${quantityFormat.format(people)} ${servingLabels[servingPlural.select(people)]}`;
+}
+
+function createRecipeNutrition(recipe, people) {
+  const metrics = calculateRecipeNutrition(recipe, people);
+  const card = recipeNutritionTemplate.content.cloneNode(true);
+  const metricTemplate = card.querySelector(".nutrition-metric");
+  const portion = card.querySelector(".nutrition-portion");
+  const dish = card.querySelector(".nutrition-total");
+  card.querySelector(".nutrition-servings").textContent = formatServings(people);
+  const incomplete = [];
+  let demonstration = false;
+
+  for (const [key, { label, unit }] of Object.entries(nutritionMetrics)) {
+    const { perServing, total, incomplete: isIncomplete, demonstration: isDemo } = metrics[key];
+    for (const [list, value] of [[portion, perServing], [dish, total]]) {
+      const item = metricTemplate.content.cloneNode(true);
+      item.querySelector("dt").textContent = label;
+      item.querySelector("dd").textContent = value === null ? "Нет данных" : `${nutritionFormat.format(value)} ${unit}`;
+      list.append(item);
+    }
+    if (isIncomplete && total !== null) {
+      incomplete.push(label.toLowerCase());
+    }
+    demonstration ||= isDemo;
+  }
+
+  const note = card.querySelector(".nutrition-warning");
+  if (incomplete.length) {
+    note.textContent = `Неполные данные: ${incomplete.join(", ")}.`;
+    note.hidden = false;
+  }
+  card.querySelector(".nutrition-demo").hidden = !demonstration;
+  return card;
+}
+
 function createRecipeCard(recipe, people) {
   const card = recipeTemplate.content.cloneNode(true);
-  const servings = `${quantityFormat.format(people)} ${servingLabels[servingPlural.select(people)]}`;
-  const metadata = [`${recipe.minutes} мин`, servings];
+  const metadata = [`${recipe.minutes} мин`, formatServings(people)];
   if (recipe.tags.includes("healthy")) {
     metadata.push("ПП");
   }
@@ -148,6 +186,7 @@ function createRecipeCard(recipe, people) {
   card.querySelector(".recipe-name").textContent = recipe.name;
   card.querySelector(".recipe-meta").textContent = metadata.join(" · ");
   card.querySelector(".recipe-meals").textContent = recipe.mealTypes.map((meal) => mealLabels[meal]).join(" · ");
+  card.querySelector(".recipe-nutrition").append(createRecipeNutrition(recipe, people));
 
   const ingredients = card.querySelector(".recipe-ingredients");
   for (const { productId, quantity } of recipe.ingredients) {
@@ -185,6 +224,7 @@ const mealEditorForm = document.querySelector("#meal-editor-form");
 const mealEditorHeading = document.querySelector("#meal-editor-heading");
 const mealEditorContext = document.querySelector("#meal-editor-context");
 const mealEditorRecipe = document.querySelector("#meal-editor-recipe");
+const mealEditorNutrition = document.querySelector("#meal-editor-nutrition");
 const mealEditorNote = document.querySelector("#meal-editor-note");
 const mealEditorSubmit = document.querySelector("#meal-editor-submit");
 const mealEditorCancel = document.querySelector("#meal-editor-cancel");
@@ -324,6 +364,11 @@ function saveWeekMenu(entries) {
   renderWeekMenu();
 }
 
+function renderMealEditorNutrition() {
+  const recipe = recipesById.get(mealEditorRecipe.value);
+  mealEditorNutrition.replaceChildren(...(recipe ? [createRecipeNutrition(recipe, weekSettings.people)] : []));
+}
+
 function openMealEditor(slotIndex) {
   if (focusInvalidWeekField()) {
     return;
@@ -350,11 +395,13 @@ function openMealEditor(slotIndex) {
   mealEditorSubmit.disabled = noChoices;
   mealEditorNote.hidden = !noChoices;
   mealEditorNote.textContent = mealRestrictionMessage(options);
+  renderMealEditorNutrition();
   mealEditor.showModal();
   (noChoices ? mealEditorCancel : mealEditorRecipe).focus();
 }
 
 mealEditorCancel.addEventListener("click", () => mealEditor.close());
+mealEditorRecipe.addEventListener("change", renderMealEditorNutrition);
 
 mealEditorForm.addEventListener("submit", (event) => {
   event.preventDefault();
