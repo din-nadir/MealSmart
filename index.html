@@ -1017,32 +1017,32 @@
   <template id="purchase-row-template">
     <li class="entry-row [&.entry-row--bought_.entry-name]:text-on-surface-variant
         [&.entry-row--bought_.entry-name]:line-through flex flex-wrap items-center justify-between gap-x-4 gap-y-2
-        border-t border-outline-variant py-4">
+        border-t border-outline-variant py-2 sm:py-4">
       <div class="entry-details min-w-0 wrap-anywhere">
-        <strong class="entry-name"></strong>
+        <strong class="entry-name block leading-5 sm:inline sm:leading-[inherit]"></strong>
         <p class="entry-amount text-body text-on-surface-variant"></p>
         <p class="entry-amount purchase-note text-body text-on-surface-variant" hidden></p>
       </div>
-      <div class="actions flex flex-wrap items-center gap-2">
+      <div class="actions flex min-w-0 max-w-full flex-wrap items-center gap-1 sm:gap-2">
         <label class="product-choice flex min-h-11 min-w-11 max-w-full cursor-pointer items-center gap-2 rounded-lg
-            border border-outline px-4 py-2 text-label text-on-surface hover:border-primary
+            border border-outline px-1.5 py-2 text-label text-on-surface hover:border-primary sm:px-4
             has-checked:border-primary has-checked:bg-primary-container has-checked:text-on-primary-container
             has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2
             has-[:focus-visible]:outline-primary">
           <input class="entry-check size-4 shrink-0 accent-primary" type="checkbox" autocomplete="off">
           <span>Куплено</span>
         </label>
-        <button class="button entry-edit min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
+        <button class="button entry-edit min-h-11 min-w-11 max-w-full rounded-md border px-1.5 py-2 font-sans sm:px-4
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
             focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
             disabled:text-on-surface-variant border-outline bg-surface-container-lowest text-primary
             enabled:hover:border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container" type="button">Изменить</button>
-        <button class="button purchase-reset min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
+        <button class="button purchase-reset min-h-11 min-w-11 max-w-full rounded-md border px-1.5 py-2 font-sans sm:px-4
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
             focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
             disabled:text-on-surface-variant border-outline bg-surface-container-lowest text-primary
             enabled:hover:border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container" type="button" hidden>Вернуть расчёт</button>
-        <button class="button entry-remove min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans
+        <button class="button entry-remove min-h-11 min-w-11 max-w-full rounded-md border px-1.5 py-2 font-sans sm:px-4
             text-label wrap-anywhere enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2
             focus-visible:outline-primary disabled:border-outline disabled:bg-surface-container
             disabled:text-on-surface-variant border-outline bg-surface-container-lowest text-primary
