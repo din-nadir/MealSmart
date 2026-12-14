@@ -1,3 +1,4 @@
+import Header from './components/Header.jsx'
 import MealCard from './components/MealCard.jsx'
 
 const meals = [
@@ -9,7 +10,7 @@ const meals = [
 export default function App() {
   return (
     <main className="mx-auto max-w-[70rem] px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="m-0 mb-8 text-display">MealSmart на React</h1>
+      <Header title="MealSmart на React" subtitle="" />
       <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-3">
         {meals.map((meal) => (
           <li key={meal.id}>
