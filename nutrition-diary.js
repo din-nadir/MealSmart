@@ -351,6 +351,7 @@
     renderEntries(days[index].entries);
     renderDaily(days[index], plan?.days[index]);
     renderWeek(dates, days, plan);
+    document.dispatchEvent(new CustomEvent("mealsmart:nutrition-day-updated", { detail: days[index] }));
   }
 
   function saveEntries(next) {

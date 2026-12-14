@@ -8,7 +8,7 @@ const nutritionGoalFormat = new Intl.NumberFormat("ru", { maximumSignificantDigi
   const status = document.getElementById("nutrition-goals-status");
   const cardsContainer = document.getElementById("nutrition-goals-cards");
   const template = document.getElementById("nutrition-goal-template");
-  const stored = readSettings(nutritionGoalsKey);
+  let savedGoals = readSettings(nutritionGoalsKey);
 
   function validGoal(value) {
     return Number.isFinite(value) && value > 0;
@@ -36,12 +36,40 @@ const nutritionGoalFormat = new Intl.NumberFormat("ru", { maximumSignificantDigi
     fieldLabel.textContent = `Дневная цель, ${unit}`;
     input.setAttribute("aria-labelledby", `${heading.id} ${fieldLabel.id}`);
     input.setAttribute("aria-describedby", error.id);
-    input.value = validGoal(stored[key]) ? stored[key] : "";
+    input.value = validGoal(savedGoals[key]) ? savedGoals[key] : "";
 
-    const field = { key, input, saved, unit, error };
-    showSavedGoal(field, stored[key]);
+    const field = {
+      key, input, saved, label, unit, error,
+      progress: card.querySelector(".goal-progress"),
+      consumption: card.querySelector(".goal-consumption"),
+    };
+    showSavedGoal(field, savedGoals[key]);
     cardsContainer.append(card);
     return field;
+  });
+
+  document.addEventListener("mealsmart:nutrition-day-updated", ({ detail: day }) => {
+    for (const { key, label, unit, progress, consumption } of cards) {
+      const actual = day.nutrition[key];
+      const goal = savedGoals[key];
+      progress.value = 0;
+      progress.setAttribute("aria-hidden", "true");
+      if (!day.entries.length) {
+        consumption.textContent = "Нет данных о потреблении";
+        continue;
+      }
+
+      const fact = `Факт: ${describeNutritionMetric(actual, unit)}`;
+      if (actual.total === null || actual.incomplete) {
+        consumption.textContent = `${fact} · недостаточно данных для сравнения`;
+      } else if (!validGoal(goal)) {
+        consumption.textContent = fact;
+      } else {
+        const percentage = renderNutritionProgress(progress, label, actual.total, goal, "по факту");
+        progress.removeAttribute("aria-hidden");
+        consumption.textContent = `${fact} · ${percentage} дневной цели`;
+      }
+    }
   });
 
   function readGoal({ input, error }) {
@@ -72,6 +100,7 @@ const nutritionGoalFormat = new Intl.NumberFormat("ru", { maximumSignificantDigi
 
     const goals = Object.fromEntries(draft.map(({ field, value }) => [field.key, value]));
     if (writeSettings(nutritionGoalsKey, goals)) {
+      savedGoals = goals;
       for (const { field, value } of draft) {
         showSavedGoal(field, value);
       }

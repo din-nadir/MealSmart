@@ -1117,8 +1117,10 @@
     <section class="min-w-0 rounded-2xl border border-outline-variant bg-surface-container-lowest p-4 shadow-level-1 sm:p-6">
       <h4 class="goal-heading m-0 text-title"></h4>
       <p class="goal-saved mt-2 text-body text-on-surface-variant wrap-anywhere"></p>
-      <div class="mt-4 h-2 rounded-md bg-surface-container ring-1 ring-outline-variant" aria-hidden="true"></div>
-      <p class="mt-2 text-label font-normal text-on-surface-variant">Нет данных о потреблении</p>
+      <progress class="goal-progress block mt-4 h-2 w-full overflow-hidden rounded-md bg-surface-container ring-1 ring-outline-variant accent-primary
+                       [&::-webkit-progress-bar]:bg-surface-container [&::-webkit-progress-value]:bg-primary
+                       [&::-moz-progress-bar]:bg-primary" max="100" value="0" aria-hidden="true"></progress>
+      <p class="goal-consumption mt-2 text-label font-normal text-on-surface-variant">Нет данных о потреблении</p>
       <label class="mt-4 mb-2 block text-label"></label>
       <input class="min-h-11 w-full min-w-11 rounded-lg border border-outline bg-surface-container-lowest px-4 py-2
                     font-sans text-body text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2
