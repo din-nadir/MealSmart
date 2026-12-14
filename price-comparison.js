@@ -26,10 +26,25 @@ function basketQuantities(entries) {
   return [...quantities.values()];
 }
 
+function decimalParts(value) {
+  const [coefficient, exponent] = value.toExponential().split("e");
+  const [whole, fraction = ""] = coefficient.split(".");
+  return { digits: BigInt(whole + fraction), power: Number(exponent) - fraction.length };
+}
+
 function basketPackageCount(quantity, size) {
-  const count = Math.max(1, Math.ceil(quantity / size));
-  // A floating-point quotient can be just above an integer even when those packages suffice.
-  return count > 1 && (count - 1) * size >= quantity ? count - 1 : count;
+  if (!Number.isFinite(quantity)) {
+    return Infinity;
+  }
+
+  // Align the decimal places before dividing to preserve exact package boundaries.
+  const amount = decimalParts(quantity);
+  const pack = decimalParts(size);
+  const power = Math.min(amount.power, pack.power);
+  const unitsNeeded = amount.digits * 10n ** BigInt(amount.power - power);
+  const unitsPerPack = pack.digits * 10n ** BigInt(pack.power - power);
+  const count = (unitsNeeded + unitsPerPack - 1n) / unitsPerPack;
+  return Math.max(1, Number(count));
 }
 
 function basketPrice(amount) {
