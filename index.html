@@ -7,9 +7,6 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
-    @import "tailwindcss/theme.css" layer(theme);
-    @import "tailwindcss/utilities.css" layer(utilities);
-
     @theme {
       --color-primary: #386A20;
       --color-on-primary: #FFFFFF;
@@ -49,6 +46,14 @@
       --shadow-level-2: 0 2px 6px 2px rgb(0 0 0 / 15%), 0 1px 2px rgb(0 0 0 / 20%);
     }
   </style>
+  <script>
+    // Tailwind Browser resolves these virtual imports from its own bundle.
+    // Insert them after parsing the style element to avoid native requests for local CSS files.
+    document.querySelector('style[type="text/tailwindcss"]').prepend(
+      '@import "tailwindcss/theme.css" layer(theme);\n' +
+      '@import "tailwindcss/utilities.css" layer(utilities);\n'
+    );
+  </script>
   <script src="recipes.js" defer></script>
   <script src="nutrition.js" defer></script>
   <script src="prices.js" defer></script>
