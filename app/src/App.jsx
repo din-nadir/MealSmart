@@ -29,6 +29,10 @@ export default function App() {
     setShowMeals(true)
   }
 
+  function deleteMeal(id) {
+    setMeals((currentMeals) => currentMeals.filter((meal) => meal.id !== id))
+  }
+
   return (
     <main className="mx-auto max-w-[70rem] px-4 py-8 sm:px-8 sm:py-12">
       <Header title="MealSmart на React" subtitle="" />
@@ -50,6 +54,7 @@ export default function App() {
                 name={meal.name}
                 mealType={meal.mealType}
                 cookTime={meal.cookTime}
+                onDelete={() => deleteMeal(meal.id)}
               />
             </li>
           ))}
