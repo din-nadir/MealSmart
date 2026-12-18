@@ -140,6 +140,7 @@ const purchaseEditorHeading = document.querySelector("#purchase-editor-heading")
 const purchaseEditorProduct = document.querySelector("#purchase-editor-product");
 const manualFields = document.querySelector("#purchase-manual-fields");
 const purchaseName = document.querySelector("#purchase-name");
+const purchaseNameError = document.querySelector("#purchase-name-error");
 const purchaseCategory = document.querySelector("#purchase-category");
 const purchaseUnit = document.querySelector("#purchase-unit");
 const purchaseQuantity = document.querySelector("#purchase-quantity");
@@ -344,6 +345,24 @@ function clearPurchaseError() {
   purchaseQuantity.removeAttribute("aria-invalid");
 }
 
+function validatePurchaseName() {
+  const name = purchaseName.value.trim();
+  let message = "";
+  if (!name) {
+    message = "Введите название товара.";
+  } else if (name.length > 200) {
+    message = "Название должно содержать не более 200 символов.";
+  }
+  purchaseNameError.textContent = message;
+  purchaseNameError.hidden = !message;
+  if (message) {
+    purchaseName.setAttribute("aria-invalid", "true");
+  } else {
+    purchaseName.removeAttribute("aria-invalid");
+  }
+  return !message;
+}
+
 function openPurchaseEditor(entry = null) {
   editingPurchase = entry;
   const isCalculated = Boolean(entry?.id);
@@ -360,12 +379,20 @@ function openPurchaseEditor(entry = null) {
   purchaseQuantity.value = entry?.quantity ?? "";
   purchaseQuantityLabel.textContent = `Количество, ${purchaseUnit.value}`;
   clearPurchaseError();
+  purchaseNameError.textContent = "";
+  purchaseNameError.hidden = true;
+  purchaseName.removeAttribute("aria-invalid");
   purchaseEditor.showModal();
   (isCalculated ? purchaseQuantity : purchaseName).focus();
 }
 
 addPurchaseButton.addEventListener("click", () => openPurchaseEditor());
 document.querySelector("#purchase-cancel").addEventListener("click", () => purchaseEditor.close());
+purchaseName.addEventListener("input", () => {
+  if (!purchaseNameError.hidden) {
+    validatePurchaseName();
+  }
+});
 purchaseQuantity.addEventListener("input", clearPurchaseError);
 purchaseUnit.addEventListener("change", () => {
   purchaseQuantityLabel.textContent = `Количество, ${purchaseUnit.value}`;
@@ -373,6 +400,10 @@ purchaseUnit.addEventListener("change", () => {
 
 purchaseForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!editingPurchase?.id && !validatePurchaseName()) {
+    purchaseName.focus();
+    return;
+  }
   const quantity = purchaseQuantity.valueAsNumber;
   if (!isPurchaseQuantity(quantity)) {
     purchaseQuantityError.hidden = false;

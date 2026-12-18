@@ -720,7 +720,8 @@
           <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
               font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
               focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-              disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="purchase-name" type="text" required pattern=".*\S.*">
+              disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="purchase-name" type="text" aria-required="true" aria-describedby="purchase-name-error">
+          <p class="field-error mt-2 text-label font-normal text-error" id="purchase-name-error" role="alert" hidden></p>
         </div>
         <div class="field min-w-0">
           <label class="mb-2 block text-label" for="purchase-category">Категория (необязательно)</label>
