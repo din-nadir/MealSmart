@@ -1,5 +1,107 @@
 "use strict";
 
+function setFieldError(input, error, message) {
+  error.textContent = message;
+  error.hidden = !message;
+  if (message) {
+    input.setAttribute("aria-invalid", "true");
+  } else {
+    input.removeAttribute("aria-invalid");
+  }
+  return !message;
+}
+
+function quantityInputError(input, raw, unit, allowZero = false, maximum = Infinity) {
+  if (raw.includes(",")) {
+    return "Используйте точку вместо запятой.";
+  }
+  const quantity = Number(raw);
+  if (input.validity.badInput || /[^0-9.eE+\-]/.test(raw) || Number.isNaN(quantity) || !Number.isFinite(quantity)) {
+    return "Введите числовое количество.";
+  } else if (!raw) {
+    return "Введите количество.";
+  } else if (quantity < 0 || (quantity === 0 && !allowZero)) {
+    return "Введите число больше нуля.";
+  } else if (unit === "шт." && !Number.isInteger(quantity)) {
+    return "Введите целое число.";
+  } else if (quantity > maximum) {
+    return "Количество не должно превышать 1 000 000.";
+  }
+  return "";
+}
+
+// Number inputs discard some characters or normalize commas before input fires.
+// Keep the attempted text visible until the user corrects it.
+function createQuantityDraft(input, output, error, validate, enabled = () => true) {
+  let raw = null;
+  let replaceSelection = false;
+
+  function show(value) {
+    raw = value;
+    output.textContent = value === null ? "" : `Введено: ${value}`;
+    output.hidden = value === null;
+  }
+
+  function edit(event, text) {
+    if (!enabled()) return;
+    const selectedText = window.getSelection()?.toString();
+    const replacing = replaceSelection || (selectedText && selectedText === input.value);
+    replaceSelection = false;
+    if (replacing) show(null);
+
+    const deleting = event.inputType?.startsWith("delete");
+    const unsupported = text !== null && /[^0-9.eE+\-]/.test(text);
+    if (raw === null && !unsupported) return;
+
+    event.preventDefault();
+    const previous = replacing ? "" : raw ?? input.value;
+    const value = deleting ? previous.slice(0, -1) : previous + (text ?? "");
+    if (!value || (!/[^0-9.eE+\-]/.test(value) && Number.isFinite(Number(value)))) {
+      input.value = value;
+      show(input.value === value ? null : value);
+    } else {
+      if (replacing) input.value = "";
+      show(value);
+    }
+    if (!error.hidden) validate();
+  }
+
+  input.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
+      replaceSelection = true;
+    } else if (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End") {
+      replaceSelection = false;
+    }
+  });
+  input.addEventListener("pointerdown", () => {
+    replaceSelection = false;
+  });
+  input.addEventListener("beforeinput", (event) => edit(event, event.data));
+  input.addEventListener("paste", (event) => edit(event, event.clipboardData.getData("text")));
+  input.addEventListener("input", () => {
+    reset();
+    if (!error.hidden) validate();
+  });
+
+  function reset() {
+    show(null);
+    replaceSelection = false;
+  }
+
+  return {
+    get raw() { return raw; },
+    get value() { return (raw ?? input.value).trim(); },
+    reset,
+    focus() {
+      input.focus();
+      if (raw !== null) {
+        input.select();
+        replaceSelection = true;
+      }
+    },
+  };
+}
+
 const pantryKey = "mealsmart.pantry";
 const productAmountFormat = new Intl.NumberFormat("ru", { maximumSignificantDigits: 15 });
 const savedPantry = readSettings(pantryKey);
@@ -14,7 +116,10 @@ for (const product of products) {
 
 const pantryForm = document.querySelector("#pantry-form");
 const pantryProduct = document.querySelector("#pantry-product");
+const pantryProductError = document.querySelector("#pantry-product-error");
 const pantryQuantity = document.querySelector("#pantry-quantity");
+const pantryQuantityError = document.querySelector("#pantry-quantity-error");
+const pantryQuantityDraft = createQuantityDraft(pantryQuantity, document.querySelector("#pantry-quantity-draft"), pantryQuantityError, validatePantryQuantity);
 const pantryQuantityLabel = document.querySelector("#pantry-quantity-label");
 const pantryAvailable = document.querySelector("#pantry-available");
 const pantrySubmit = document.querySelector("#pantry-submit");
@@ -28,12 +133,30 @@ for (const product of productsByName) {
   pantryProduct.add(new Option(product.name, product.id));
 }
 
-function loadPantryEntry() {
+function validatePantryProduct() {
+  return setFieldError(pantryProduct, pantryProductError, productsById.has(pantryProduct.value) ? "" : "Выберите продукт.");
+}
+
+function validatePantryQuantity() {
+  const product = productsById.get(pantryProduct.value);
+  const allowZero = pantry.has(pantryProduct.value) && !pantryAvailable.checked;
+  const message = quantityInputError(pantryQuantity, pantryQuantityDraft.value, product?.unit, allowZero);
+  return setFieldError(pantryQuantity, pantryQuantityError, message);
+}
+
+function loadPantryEntry(preserveInput = false) {
   const product = productsById.get(pantryProduct.value);
   const entry = pantry.get(pantryProduct.value);
   pantryQuantityLabel.textContent = product ? `Количество, ${product.unit}` : "Количество";
-  pantryQuantity.value = entry?.quantity ?? "";
-  pantryAvailable.checked = entry?.available ?? true;
+  if (!preserveInput) {
+    pantryQuantity.value = entry?.quantity ?? "";
+    pantryAvailable.checked = entry?.available ?? true;
+    pantryQuantityDraft.reset();
+    setFieldError(pantryQuantity, pantryQuantityError, "");
+  } else if (!pantryQuantityError.hidden) {
+    validatePantryQuantity();
+  }
+  setFieldError(pantryProduct, pantryProductError, "");
   pantrySubmit.textContent = entry ? "Сохранить запас" : "Добавить запас";
   pantryCancel.hidden = !entry;
 }
@@ -76,9 +199,19 @@ function renderPantry() {
     available.checked = entry.available;
     available.setAttribute("aria-label", `В наличии — ${product.name}`);
     available.addEventListener("change", () => {
+      if (available.checked && entry.quantity === 0) {
+        available.checked = false;
+        pantryProduct.value = product.id;
+        loadPantryEntry();
+        pantryAvailable.checked = true;
+        validatePantryQuantity();
+        pantryQuantityDraft.focus();
+        return;
+      }
       entry.available = available.checked;
       if (pantryProduct.value === product.id) {
         pantryAvailable.checked = available.checked;
+        if (!pantryQuantityError.hidden) validatePantryQuantity();
       }
       savePantry();
     });
@@ -108,16 +241,28 @@ function renderPantry() {
   }
 }
 
-pantryProduct.addEventListener("change", loadPantryEntry);
+pantryProduct.addEventListener("change", () => {
+  loadPantryEntry(!pantryProductError.hidden);
+});
+pantryAvailable.addEventListener("change", () => {
+  if (!pantryQuantityError.hidden) validatePantryQuantity();
+});
 pantryCancel.addEventListener("click", resetPantryForm);
 pantryForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  const product = productsById.get(pantryProduct.value);
-  const quantity = pantryQuantity.valueAsNumber;
-  if (!product || !Number.isFinite(quantity) || quantity < 0) {
+  const productValid = validatePantryProduct();
+  const quantityValid = validatePantryQuantity();
+  if (!productValid || !quantityValid) {
+    if (!productValid) {
+      pantryProduct.focus();
+    } else {
+      pantryQuantityDraft.focus();
+    }
     return;
   }
 
+  const product = productsById.get(pantryProduct.value);
+  const quantity = Number(pantryQuantityDraft.value);
   pantry.set(product.id, { quantity, unit: product.unit, available: pantryAvailable.checked });
   savePantry();
   renderPantry();
@@ -146,12 +291,10 @@ const purchaseUnit = document.querySelector("#purchase-unit");
 const purchaseQuantity = document.querySelector("#purchase-quantity");
 const purchaseQuantityLabel = document.querySelector("#purchase-quantity-label");
 const purchaseQuantityError = document.querySelector("#purchase-quantity-error");
-const purchaseQuantityDraft = document.querySelector("#purchase-quantity-draft");
+const purchaseQuantityDraft = createQuantityDraft(purchaseQuantity, document.querySelector("#purchase-quantity-draft"), purchaseQuantityError, validatePurchaseQuantity, () => !editingPurchase?.id);
 const purchaseRows = new Map();
 let groupedPurchases = [];
 let editingPurchase = null;
-let rawPurchaseQuantity = null;
-let replaceQuantityDraft = false;
 
 const categories = [...new Set(products.map((product) => product.category).filter(Boolean))];
 categories.sort((a, b) => a.localeCompare(b, "ru"));
@@ -344,73 +487,18 @@ function focusPurchase(entry) {
 }
 
 function clearPurchaseError() {
-  purchaseQuantityError.textContent = "";
-  purchaseQuantityError.hidden = true;
-  purchaseQuantity.removeAttribute("aria-invalid");
+  setFieldError(purchaseQuantity, purchaseQuantityError, "");
 }
 
 function validatePurchaseQuantity() {
-  const raw = (rawPurchaseQuantity ?? purchaseQuantity.value).trim();
-  const hasComma = raw.includes(",");
-  const quantity = hasComma ? NaN : Number(raw);
-  let message = "";
+  const raw = purchaseQuantityDraft.value;
+  let message;
   if (editingPurchase?.id) {
-    if (!isPurchaseQuantity(quantity)) {
-      message = "Введите число больше нуля.";
-    }
-  } else if (hasComma) {
-    message = "Используйте точку вместо запятой.";
-  } else if (purchaseQuantity.validity.badInput || /[^0-9.eE+\-]/.test(raw) || Number.isNaN(quantity) || !Number.isFinite(quantity)) {
-    message = "Введите числовое количество.";
-  } else if (!raw) {
-    message = "Введите количество.";
-  } else if (quantity <= 0) {
-    message = "Введите число больше нуля.";
-  } else if (purchaseUnit.value === "шт." && !Number.isInteger(quantity)) {
-    message = "Введите целое число.";
-  } else if (quantity > 1000000) {
-    message = "Количество не должно превышать 1 000 000.";
-  }
-  purchaseQuantityError.textContent = message;
-  purchaseQuantityError.hidden = !message;
-  if (message) {
-    purchaseQuantity.setAttribute("aria-invalid", "true");
+    message = isPurchaseQuantity(Number(raw)) ? "" : "Введите число больше нуля.";
   } else {
-    purchaseQuantity.removeAttribute("aria-invalid");
+    message = quantityInputError(purchaseQuantity, raw, purchaseUnit.value, false, 1000000);
   }
-  return !message;
-}
-
-function showQuantityDraft(raw) {
-  rawPurchaseQuantity = raw;
-  purchaseQuantityDraft.textContent = raw === null ? "" : `Введено: ${raw}`;
-  purchaseQuantityDraft.hidden = raw === null;
-}
-
-// Number inputs discard some characters or normalize commas before input fires.
-// Keep the attempted text visible until the user corrects it.
-function editQuantityDraft(event, text) {
-  if (editingPurchase?.id) return;
-  const selectedText = window.getSelection()?.toString();
-  const replacing = replaceQuantityDraft || (selectedText && selectedText === purchaseQuantity.value);
-  replaceQuantityDraft = false;
-  if (replacing) showQuantityDraft(null);
-
-  const deleting = event.inputType?.startsWith("delete");
-  const unsupported = text !== null && /[^0-9.eE+\-]/.test(text);
-  if (rawPurchaseQuantity === null && !unsupported) return;
-
-  event.preventDefault();
-  const previous = replacing ? "" : rawPurchaseQuantity ?? purchaseQuantity.value;
-  const raw = deleting ? previous.slice(0, -1) : previous + (text ?? "");
-  if (!raw || (!/[^0-9.eE+\-]/.test(raw) && Number.isFinite(Number(raw)))) {
-    purchaseQuantity.value = raw;
-    showQuantityDraft(purchaseQuantity.value === raw ? null : raw);
-  } else {
-    if (replacing) purchaseQuantity.value = "";
-    showQuantityDraft(raw);
-  }
-  if (!purchaseQuantityError.hidden) validatePurchaseQuantity();
+  return setFieldError(purchaseQuantity, purchaseQuantityError, message);
 }
 
 function validatePurchaseName() {
@@ -445,8 +533,7 @@ function openPurchaseEditor(entry = null) {
   purchaseCategory.value = isCalculated ? "" : entry?.category ?? "";
   purchaseUnit.value = entry?.unit ?? "г";
   purchaseQuantity.value = entry?.quantity ?? "";
-  showQuantityDraft(null);
-  replaceQuantityDraft = false;
+  purchaseQuantityDraft.reset();
   purchaseQuantityLabel.textContent = `Количество, ${purchaseUnit.value}`;
   clearPurchaseError();
   purchaseNameError.textContent = "";
@@ -463,30 +550,9 @@ purchaseName.addEventListener("input", () => {
     validatePurchaseName();
   }
 });
-purchaseQuantity.addEventListener("keydown", (event) => {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
-    replaceQuantityDraft = true;
-  } else if (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End") {
-    replaceQuantityDraft = false;
-  }
-});
-purchaseQuantity.addEventListener("pointerdown", () => {
-  replaceQuantityDraft = false;
-});
-purchaseQuantity.addEventListener("beforeinput", (event) => {
-  editQuantityDraft(event, event.data);
-});
-purchaseQuantity.addEventListener("paste", (event) => {
-  editQuantityDraft(event, event.clipboardData.getData("text"));
-});
-purchaseQuantity.addEventListener("input", () => {
-  showQuantityDraft(null);
-  replaceQuantityDraft = false;
-  if (!purchaseQuantityError.hidden) validatePurchaseQuantity();
-});
 purchaseUnit.addEventListener("change", () => {
   purchaseQuantityLabel.textContent = `Количество, ${purchaseUnit.value}`;
-  if (!purchaseQuantityError.hidden || rawPurchaseQuantity !== null) validatePurchaseQuantity();
+  if (!purchaseQuantityError.hidden || purchaseQuantityDraft.raw !== null) validatePurchaseQuantity();
 });
 
 purchaseForm.addEventListener("submit", (event) => {
@@ -497,15 +563,11 @@ purchaseForm.addEventListener("submit", (event) => {
     if (!nameValid) {
       purchaseName.focus();
     } else {
-      purchaseQuantity.focus();
-      if (rawPurchaseQuantity !== null) {
-        purchaseQuantity.select();
-        replaceQuantityDraft = true;
-      }
+      purchaseQuantityDraft.focus();
     }
     return;
   }
-  const quantity = Number(rawPurchaseQuantity ?? purchaseQuantity.value);
+  const quantity = Number(purchaseQuantityDraft.value);
 
   const previous = editingPurchase;
   let entry = previous;
