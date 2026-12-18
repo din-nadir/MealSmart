@@ -711,7 +711,7 @@
   <dialog class="purchase-editor m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-[30rem] overflow-auto
       rounded-2xl border border-outline-variant bg-surface-container p-4 text-on-surface
       shadow-level-2 backdrop:bg-scrim/50 sm:p-6" id="purchase-editor" aria-labelledby="purchase-editor-heading">
-    <form class="flex flex-col gap-4" id="purchase-editor-form" autocomplete="off">
+    <form class="flex flex-col gap-4" id="purchase-editor-form" autocomplete="off" novalidate>
       <h2 class="text-headline" id="purchase-editor-heading"></h2>
       <p class="entry-amount text-body text-on-surface-variant" id="purchase-editor-product" hidden></p>
       <fieldset class="gap-4 [&:not([hidden])]:grid" id="purchase-manual-fields">
@@ -753,8 +753,9 @@
         <input class="min-h-11 w-full rounded-md border border-outline bg-surface-container-lowest px-4 py-2
             font-sans text-body text-on-surface placeholder:text-on-surface-variant focus-visible:outline-2
             focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-error
-            disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="purchase-quantity" type="number" min="0" step="any" required>
-        <p class="field-error mt-2 text-label font-normal text-error" id="purchase-quantity-error" role="alert" hidden>Введите число больше нуля.</p>
+            disabled:bg-surface-container disabled:text-on-surface-variant disabled:opacity-100" id="purchase-quantity" type="number" min="0" step="any" required aria-describedby="purchase-quantity-error purchase-quantity-draft">
+        <p class="field-error mt-2 text-label font-normal text-error" id="purchase-quantity-error" role="alert" hidden></p>
+        <p class="mt-2 text-label text-on-surface-variant wrap-anywhere" id="purchase-quantity-draft" hidden></p>
       </div>
       <div class="actions flex flex-wrap items-center gap-2">
         <button class="button button--primary min-h-11 min-w-11 max-w-full rounded-md border px-4 py-2 font-sans

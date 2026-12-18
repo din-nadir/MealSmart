@@ -146,9 +146,12 @@ const purchaseUnit = document.querySelector("#purchase-unit");
 const purchaseQuantity = document.querySelector("#purchase-quantity");
 const purchaseQuantityLabel = document.querySelector("#purchase-quantity-label");
 const purchaseQuantityError = document.querySelector("#purchase-quantity-error");
+const purchaseQuantityDraft = document.querySelector("#purchase-quantity-draft");
 const purchaseRows = new Map();
 let groupedPurchases = [];
 let editingPurchase = null;
+let rawPurchaseQuantity = null;
+let replaceQuantityDraft = false;
 
 const categories = [...new Set(products.map((product) => product.category).filter(Boolean))];
 categories.sort((a, b) => a.localeCompare(b, "ru"));
@@ -341,8 +344,73 @@ function focusPurchase(entry) {
 }
 
 function clearPurchaseError() {
+  purchaseQuantityError.textContent = "";
   purchaseQuantityError.hidden = true;
   purchaseQuantity.removeAttribute("aria-invalid");
+}
+
+function validatePurchaseQuantity() {
+  const raw = (rawPurchaseQuantity ?? purchaseQuantity.value).trim();
+  const hasComma = raw.includes(",");
+  const quantity = hasComma ? NaN : Number(raw);
+  let message = "";
+  if (editingPurchase?.id) {
+    if (!isPurchaseQuantity(quantity)) {
+      message = "Введите число больше нуля.";
+    }
+  } else if (hasComma) {
+    message = "Используйте точку вместо запятой.";
+  } else if (purchaseQuantity.validity.badInput || /[^0-9.eE+\-]/.test(raw) || Number.isNaN(quantity) || !Number.isFinite(quantity)) {
+    message = "Введите числовое количество.";
+  } else if (!raw) {
+    message = "Введите количество.";
+  } else if (quantity <= 0) {
+    message = "Введите число больше нуля.";
+  } else if (purchaseUnit.value === "шт." && !Number.isInteger(quantity)) {
+    message = "Введите целое число.";
+  } else if (quantity > 1000000) {
+    message = "Количество не должно превышать 1 000 000.";
+  }
+  purchaseQuantityError.textContent = message;
+  purchaseQuantityError.hidden = !message;
+  if (message) {
+    purchaseQuantity.setAttribute("aria-invalid", "true");
+  } else {
+    purchaseQuantity.removeAttribute("aria-invalid");
+  }
+  return !message;
+}
+
+function showQuantityDraft(raw) {
+  rawPurchaseQuantity = raw;
+  purchaseQuantityDraft.textContent = raw === null ? "" : `Введено: ${raw}`;
+  purchaseQuantityDraft.hidden = raw === null;
+}
+
+// Number inputs discard some characters or normalize commas before input fires.
+// Keep the attempted text visible until the user corrects it.
+function editQuantityDraft(event, text) {
+  if (editingPurchase?.id) return;
+  const selectedText = window.getSelection()?.toString();
+  const replacing = replaceQuantityDraft || (selectedText && selectedText === purchaseQuantity.value);
+  replaceQuantityDraft = false;
+  if (replacing) showQuantityDraft(null);
+
+  const deleting = event.inputType?.startsWith("delete");
+  const unsupported = text !== null && /[^0-9.eE+\-]/.test(text);
+  if (rawPurchaseQuantity === null && !unsupported) return;
+
+  event.preventDefault();
+  const previous = replacing ? "" : rawPurchaseQuantity ?? purchaseQuantity.value;
+  const raw = deleting ? previous.slice(0, -1) : previous + (text ?? "");
+  if (!raw || (!/[^0-9.eE+\-]/.test(raw) && Number.isFinite(Number(raw)))) {
+    purchaseQuantity.value = raw;
+    showQuantityDraft(purchaseQuantity.value === raw ? null : raw);
+  } else {
+    if (replacing) purchaseQuantity.value = "";
+    showQuantityDraft(raw);
+  }
+  if (!purchaseQuantityError.hidden) validatePurchaseQuantity();
 }
 
 function validatePurchaseName() {
@@ -377,6 +445,8 @@ function openPurchaseEditor(entry = null) {
   purchaseCategory.value = isCalculated ? "" : entry?.category ?? "";
   purchaseUnit.value = entry?.unit ?? "г";
   purchaseQuantity.value = entry?.quantity ?? "";
+  showQuantityDraft(null);
+  replaceQuantityDraft = false;
   purchaseQuantityLabel.textContent = `Количество, ${purchaseUnit.value}`;
   clearPurchaseError();
   purchaseNameError.textContent = "";
@@ -393,24 +463,49 @@ purchaseName.addEventListener("input", () => {
     validatePurchaseName();
   }
 });
-purchaseQuantity.addEventListener("input", clearPurchaseError);
+purchaseQuantity.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
+    replaceQuantityDraft = true;
+  } else if (event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End") {
+    replaceQuantityDraft = false;
+  }
+});
+purchaseQuantity.addEventListener("pointerdown", () => {
+  replaceQuantityDraft = false;
+});
+purchaseQuantity.addEventListener("beforeinput", (event) => {
+  editQuantityDraft(event, event.data);
+});
+purchaseQuantity.addEventListener("paste", (event) => {
+  editQuantityDraft(event, event.clipboardData.getData("text"));
+});
+purchaseQuantity.addEventListener("input", () => {
+  showQuantityDraft(null);
+  replaceQuantityDraft = false;
+  if (!purchaseQuantityError.hidden) validatePurchaseQuantity();
+});
 purchaseUnit.addEventListener("change", () => {
   purchaseQuantityLabel.textContent = `Количество, ${purchaseUnit.value}`;
+  if (!purchaseQuantityError.hidden || rawPurchaseQuantity !== null) validatePurchaseQuantity();
 });
 
 purchaseForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!editingPurchase?.id && !validatePurchaseName()) {
-    purchaseName.focus();
+  const nameValid = Boolean(editingPurchase?.id) || validatePurchaseName();
+  const quantityValid = validatePurchaseQuantity();
+  if (!nameValid || !quantityValid) {
+    if (!nameValid) {
+      purchaseName.focus();
+    } else {
+      purchaseQuantity.focus();
+      if (rawPurchaseQuantity !== null) {
+        purchaseQuantity.select();
+        replaceQuantityDraft = true;
+      }
+    }
     return;
   }
-  const quantity = purchaseQuantity.valueAsNumber;
-  if (!isPurchaseQuantity(quantity)) {
-    purchaseQuantityError.hidden = false;
-    purchaseQuantity.setAttribute("aria-invalid", "true");
-    purchaseQuantity.focus();
-    return;
-  }
+  const quantity = Number(rawPurchaseQuantity ?? purchaseQuantity.value);
 
   const previous = editingPurchase;
   let entry = previous;
