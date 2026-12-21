@@ -27,7 +27,7 @@ export default function WeekMenu({ menu, onMenuChange, preferences, settings, ch
     <section id="weekly-menu" className="min-w-0" aria-labelledby="week-menu-heading">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h2 id="week-menu-heading" className="text-headline">Меню на неделю</h2>
-        <Button id="generate-menu" type="button" className="min-h-11 px-4 text-label" onClick={generateMenu}>Подобрать меню</Button>
+        <Button id="generate-menu" type="button" size="xl" onClick={generateMenu}>Подобрать меню</Button>
       </header>
       <Card className="mb-4 bg-surface-container shadow-level-1">
         <CardContent className="grid gap-4 sm:grid-cols-2" aria-live="polite">
