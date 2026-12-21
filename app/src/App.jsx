@@ -1,65 +1,82 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header.jsx'
-import MealCard from './components/MealCard.jsx'
-import MealForm from './components/MealForm.jsx'
+import { sections } from './lib/navigation.js'
+import Settings from './components/Settings.jsx'
+import RecipeCatalog from './components/RecipeCatalog.jsx'
+import { modes, validWeekValue } from './lib/settings.js'
 
-const initialMeals = [
-  { id: 'oatmeal', name: 'Овсянка с яблоком', mealType: 'Завтрак', cookTime: 15 },
-  { id: 'chicken', name: 'Курица с гречкой', mealType: 'Обед', cookTime: 30 },
-  { id: 'omelet', name: 'Омлет с овощами', mealType: 'Ужин', cookTime: 20 },
-]
+function readSettings(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? {}
+  } catch {
+    return {}
+  }
+}
+
+function currentSection() {
+  const hash = window.location.hash.slice(1)
+  if (hash.endsWith('-recipes') || hash === 'catalog') return 'recipes-panel'
+  if (['preferences', 'people', 'budget', 'max-time'].includes(hash)) return 'settings'
+  return sections.some(({ id }) => id === hash) ? hash : 'home'
+}
 
 export default function App() {
-  const [showMeals, setShowMeals] = useState(true)
-  const [meals, setMeals] = useState(() => {
-    try {
-      const savedMeals = JSON.parse(localStorage.getItem('mealsmart-react-meals'))
-      return Array.isArray(savedMeals) ? savedMeals : initialMeals
-    } catch {
-      return initialMeals
+  const [active, setActive] = useState(currentSection)
+  const [preferences, setPreferences] = useState(() => {
+    const saved = readSettings('mealsmart.preferences')
+    return {
+      favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
+      exclusions: Array.isArray(saved.exclusions) ? saved.exclusions : [],
     }
   })
+  const [weekSettings, setWeekSettings] = useState(() => {
+    const saved = readSettings('mealsmart.weekSettings')
+    return {
+      mode: Object.hasOwn(modes, saved.mode) ? saved.mode : 'balanced',
+      people: validWeekValue('people', saved.people) ? saved.people : 1,
+      budget: validWeekValue('budget', saved.budget) ? saved.budget : null,
+      maxTime: validWeekValue('maxTime', saved.maxTime) ? saved.maxTime : null,
+    }
+  })
+  const [storageError, setStorageError] = useState(false)
 
   useEffect(() => {
-    localStorage.setItem('mealsmart-react-meals', JSON.stringify(meals))
-  }, [meals])
+    try {
+      localStorage.setItem('mealsmart.preferences', JSON.stringify(preferences))
+      localStorage.setItem('mealsmart.weekSettings', JSON.stringify(weekSettings))
+      setStorageError(false)
+    } catch {
+      setStorageError(true)
+    }
+  }, [preferences, weekSettings])
 
-  function addMeal(meal) {
-    setMeals((currentMeals) => [...currentMeals, meal])
-    setShowMeals(true)
-  }
-
-  function deleteMeal(id) {
-    setMeals((currentMeals) => currentMeals.filter((meal) => meal.id !== id))
-  }
+  useEffect(() => {
+    function navigate() {
+      setActive(currentSection())
+      requestAnimationFrame(() => {
+        const target = document.getElementById(window.location.hash.slice(1))
+        if (target && !sections.some(({ id }) => id === target.id)) target.scrollIntoView()
+        else window.scrollTo(0, 0)
+      })
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
 
   return (
-    <main className="mx-auto max-w-[70rem] px-4 py-8 sm:px-8 sm:py-12">
-      <Header title="MealSmart на React" subtitle="" />
-      <MealForm onAdd={addMeal} />
-      <p className="mb-4 text-title" aria-live="polite">Всего блюд: {meals.length}</p>
-      <button
-        type="button"
-        className="mb-4 min-h-12 rounded-2xl bg-primary px-6 py-2 text-label text-on-primary"
-        aria-expanded={showMeals}
-        onClick={() => setShowMeals((visible) => !visible)}
-      >
-        {showMeals ? 'Скрыть блюда' : 'Показать блюда'}
-      </button>
-      {showMeals && (
-        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-3">
-          {meals.map((meal) => (
-            <li key={meal.id} className="min-w-0 wrap-anywhere">
-              <MealCard
-                name={meal.name}
-                mealType={meal.mealType}
-                cookTime={meal.cookTime}
-                onDelete={() => deleteMeal(meal.id)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <Header active={active} />
+      <main className="mx-auto w-full min-w-0 max-w-[70rem] px-4 py-8 md:px-8">
+        {storageError && <p role="alert" className="mb-4 text-error">Браузер не смог сохранить данные.</p>}
+        {active === 'settings' && <Settings preferences={preferences} onPreferencesChange={setPreferences} weekSettings={weekSettings} onWeekChange={setWeekSettings} />}
+        {active === 'recipes-panel' && <RecipeCatalog />}
+        {active !== 'settings' && active !== 'recipes-panel' && (
+          <section id={active} className="min-w-0">
+            <h2 className="mb-4 text-display">{sections.find(({ id }) => id === active).label}</h2>
+            <p className="text-on-surface-variant">Этот раздел будет перенесён на следующих этапах.</p>
+          </section>
+        )}
+      </main>
+    </div>
   )
 }
