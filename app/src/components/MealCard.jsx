@@ -3,9 +3,9 @@ import { Badge } from './ui/badge.jsx'
 import { products } from '../lib/recipes.js'
 import RecipeNutrition from './RecipeNutrition.jsx'
 import { formatServings } from '../lib/format.js'
+import { ingredientQuantity, mealLabels } from '../lib/menu.js'
 
 const productsById = new Map(products.map(product => [product.id, product]))
-const mealLabels = { breakfast: 'Завтрак', lunch: 'Обед', dinner: 'Ужин' }
 const quantityFormat = new Intl.NumberFormat('ru')
 export default function MealCard({ recipe, people = recipe.baseServings }) {
   return (
@@ -26,7 +26,7 @@ export default function MealCard({ recipe, people = recipe.baseServings }) {
             {recipe.ingredients.map(({ productId, quantity }) => (
               <li key={productId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-2">
                 <span>{productsById.get(productId).name}</span>
-                <span className="text-on-surface-variant tabular-nums">{quantityFormat.format(quantity * (people / recipe.baseServings))} {productsById.get(productId).unit}</span>
+                <span className="text-on-surface-variant tabular-nums">{quantityFormat.format(ingredientQuantity(quantity, recipe, people))} {productsById.get(productId).unit}</span>
               </li>
             ))}
           </ul>

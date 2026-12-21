@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Card, CardContent, CardHeader } from './ui/card.jsx'
 import { Input } from './ui/input.jsx'
 import { Label } from './ui/label.jsx'
@@ -11,16 +10,13 @@ const fields = [
   { name: 'maxTime', id: 'max-time', label: 'Максимальное время на блюдо, мин', min: 0, step: 1, error: 'Введите целое число минут от нуля.' },
 ]
 
-export default function Settings({ preferences, onPreferencesChange, weekSettings, onWeekChange }) {
-  const [draft, setDraft] = useState(() => Object.fromEntries(fields.map(({ name }) => [name, String(weekSettings[name] ?? '')])))
-  const [errors, setErrors] = useState({})
-
+export default function Settings({ preferences, onPreferencesChange, weekSettings, onWeekChange, draft, onDraftChange, errors, onErrorsChange }) {
   function updateNumber(event, name) {
     const { value, validity } = event.target
     const amount = value === '' ? null : Number(value)
     const valid = validity.valid && validWeekValue(name, amount)
-    setDraft(current => ({ ...current, [name]: value }))
-    setErrors(current => ({ ...current, [name]: !valid }))
+    onDraftChange(current => ({ ...current, [name]: value }))
+    onErrorsChange(current => ({ ...current, [name]: !valid }))
     if (valid) onWeekChange(current => ({ ...current, [name]: amount }))
   }
 

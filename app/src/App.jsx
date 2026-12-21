@@ -3,7 +3,9 @@ import Header from './components/Header.jsx'
 import { sections } from './lib/navigation.js'
 import Settings from './components/Settings.jsx'
 import RecipeCatalog from './components/RecipeCatalog.jsx'
+import WeekMenu from './components/WeekMenu.jsx'
 import { modes, validWeekValue } from './lib/settings.js'
+import { recipesById, weekMealTypes } from './lib/menu.js'
 
 function readSettings(key) {
   try {
@@ -39,16 +41,28 @@ export default function App() {
     }
   })
   const [storageError, setStorageError] = useState(false)
+  const [weekMenu, setWeekMenu] = useState(() => {
+    const saved = readSettings('mealsmart.weekMenu')
+    if (!Array.isArray(saved)) return null
+    return weekMealTypes.map((type, index) => recipesById.get(saved[index])?.mealTypes.includes(type) ? saved[index] : null)
+  })
+  const [weekDraft, setWeekDraft] = useState(() => ({
+    people: String(weekSettings.people),
+    budget: String(weekSettings.budget ?? ''),
+    maxTime: String(weekSettings.maxTime ?? ''),
+  }))
+  const [weekErrors, setWeekErrors] = useState({})
 
   useEffect(() => {
     try {
       localStorage.setItem('mealsmart.preferences', JSON.stringify(preferences))
       localStorage.setItem('mealsmart.weekSettings', JSON.stringify(weekSettings))
+      if (weekMenu !== null) localStorage.setItem('mealsmart.weekMenu', JSON.stringify(weekMenu))
       setStorageError(false)
     } catch {
       setStorageError(true)
     }
-  }, [preferences, weekSettings])
+  }, [preferences, weekSettings, weekMenu])
 
   useEffect(() => {
     function navigate() {
@@ -63,14 +77,25 @@ export default function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
 
+  function checkWeekSettings() {
+    const invalid = ['people', 'budget', 'maxTime'].find(name => weekErrors[name])
+    if (!invalid) return true
+    const id = invalid === 'maxTime' ? 'max-time' : invalid
+    window.location.hash = id
+    setActive('settings')
+    requestAnimationFrame(() => document.getElementById(id)?.focus())
+    return false
+  }
+
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <Header active={active} />
       <main className="mx-auto w-full min-w-0 max-w-[70rem] px-4 py-8 md:px-8">
         {storageError && <p role="alert" className="mb-4 text-error">Браузер не смог сохранить данные.</p>}
-        {active === 'settings' && <Settings preferences={preferences} onPreferencesChange={setPreferences} weekSettings={weekSettings} onWeekChange={setWeekSettings} />}
+        {active === 'settings' && <Settings preferences={preferences} onPreferencesChange={setPreferences} weekSettings={weekSettings} onWeekChange={setWeekSettings} draft={weekDraft} onDraftChange={setWeekDraft} errors={weekErrors} onErrorsChange={setWeekErrors} />}
         {active === 'recipes-panel' && <RecipeCatalog />}
-        {active !== 'settings' && active !== 'recipes-panel' && (
+        {active === 'weekly-menu' && <WeekMenu menu={weekMenu} onMenuChange={setWeekMenu} preferences={preferences} settings={weekSettings} checkSettings={checkWeekSettings} />}
+        {active !== 'settings' && active !== 'recipes-panel' && active !== 'weekly-menu' && (
           <section id={active} className="min-w-0">
             <h2 className="mb-4 text-display">{sections.find(({ id }) => id === active).label}</h2>
             <p className="text-on-surface-variant">Этот раздел будет перенесён на следующих этапах.</p>
