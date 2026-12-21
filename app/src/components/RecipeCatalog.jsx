@@ -1,6 +1,7 @@
 import { recipes } from '../lib/recipes.js'
 import MealCard from './MealCard.jsx'
 import { Button } from './ui/button.jsx'
+import PantryRecipes from './PantryRecipes.jsx'
 
 const groups = [
   { type: 'breakfast', title: 'Завтраки' },
@@ -8,9 +9,10 @@ const groups = [
   { type: 'dinner', title: 'Ужины' },
 ]
 
-export default function RecipeCatalog() {
+export default function RecipeCatalog({ pantry, preferences, settings }) {
   return (
     <section id="recipes-panel" className="min-w-0">
+      <PantryRecipes pantry={pantry} preferences={preferences} settings={settings} />
       <div id="catalog" className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-headline">Каталог рецептов</h2>

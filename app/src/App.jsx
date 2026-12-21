@@ -4,8 +4,11 @@ import { sections } from './lib/navigation.js'
 import Settings from './components/Settings.jsx'
 import RecipeCatalog from './components/RecipeCatalog.jsx'
 import WeekMenu from './components/WeekMenu.jsx'
+import Pantry from './components/Pantry.jsx'
+import ShoppingList from './components/ShoppingList.jsx'
 import { modes, validWeekValue } from './lib/settings.js'
 import { recipesById, weekMealTypes } from './lib/menu.js'
+import { loadPantry, loadShopping, reconcileShopping, calculatedShoppingEntries, shoppingQuantities } from './lib/shopping.js'
 
 function readSettings(key) {
   try {
@@ -52,17 +55,26 @@ export default function App() {
     maxTime: String(weekSettings.maxTime ?? ''),
   }))
   const [weekErrors, setWeekErrors] = useState({})
+  const [pantry, setPantry] = useState(() => loadPantry(readSettings('mealsmart.pantry')))
+  const [shopping, setShopping] = useState(() => loadShopping(readSettings('mealsmart.shopping')))
+  const quantities = shoppingQuantities(weekMenu, weekSettings)
+  const reconciledShopping = reconcileShopping(shopping, quantities, pantry)
+  // Expire overrides as soon as their source deficit changes, even on other screens.
+  if (reconciledShopping !== shopping) setShopping(reconciledShopping)
+  const calculated = calculatedShoppingEntries(quantities, pantry, reconciledShopping)
 
   useEffect(() => {
     try {
       localStorage.setItem('mealsmart.preferences', JSON.stringify(preferences))
       localStorage.setItem('mealsmart.weekSettings', JSON.stringify(weekSettings))
       if (weekMenu !== null) localStorage.setItem('mealsmart.weekMenu', JSON.stringify(weekMenu))
+      localStorage.setItem('mealsmart.pantry', JSON.stringify(pantry))
+      localStorage.setItem('mealsmart.shopping', JSON.stringify(shopping))
       setStorageError(false)
     } catch {
       setStorageError(true)
     }
-  }, [preferences, weekSettings, weekMenu])
+  }, [preferences, weekSettings, weekMenu, pantry, shopping])
 
   useEffect(() => {
     function navigate() {
@@ -93,9 +105,11 @@ export default function App() {
       <main className="mx-auto w-full min-w-0 max-w-[70rem] px-4 py-8 md:px-8">
         {storageError && <p role="alert" className="mb-4 text-error">Браузер не смог сохранить данные.</p>}
         {active === 'settings' && <Settings preferences={preferences} onPreferencesChange={setPreferences} weekSettings={weekSettings} onWeekChange={setWeekSettings} draft={weekDraft} onDraftChange={setWeekDraft} errors={weekErrors} onErrorsChange={setWeekErrors} />}
-        {active === 'recipes-panel' && <RecipeCatalog />}
+        {active === 'recipes-panel' && <RecipeCatalog pantry={pantry} preferences={preferences} settings={weekSettings} />}
         {active === 'weekly-menu' && <WeekMenu menu={weekMenu} onMenuChange={setWeekMenu} preferences={preferences} settings={weekSettings} checkSettings={checkWeekSettings} />}
-        {active !== 'settings' && active !== 'recipes-panel' && active !== 'weekly-menu' && (
+        {active === 'pantry' && <Pantry pantry={pantry} onChange={setPantry} />}
+        {active === 'shopping' && <ShoppingList calculated={calculated} shopping={reconciledShopping} onChange={setShopping} hasMenu={Boolean(weekMenu?.some(Boolean))} />}
+        {['home', 'price-panel', 'nutrition'].includes(active) && (
           <section id={active} className="min-w-0">
             <h2 className="mb-4 text-display">{sections.find(({ id }) => id === active).label}</h2>
             <p className="text-on-surface-variant">Этот раздел будет перенесён на следующих этапах.</p>

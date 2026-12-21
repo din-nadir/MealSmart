@@ -7,12 +7,12 @@ export const mealTypes = Object.keys(mealLabels);
 export const weekMealTypes = weekDays.flatMap(() => mealTypes);
 export const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
 
-function matchesFoodPreferences(recipe, excludedIds, mode) {
+export function matchesFoodPreferences(recipe, excludedIds, mode) {
   return (mode !== "meatless" || recipe.tags.includes("meatless")) &&
     !recipe.ingredients.some(({ productId }) => excludedIds.has(productId));
 }
 
-function favoriteIngredientCount(recipe, favoriteIds) {
+export function favoriteIngredientCount(recipe, favoriteIds) {
   return recipe.ingredients.filter(({ productId }) => favoriteIds.has(productId)).length;
 }
 
@@ -37,7 +37,7 @@ export function ingredientQuantity(quantity, recipe, people) {
   return quantity * (people / recipe.baseServings);
 }
 
-function addRecipeQuantities(quantities, recipe, people) {
+export function addRecipeQuantities(quantities, recipe, people) {
   for (const { productId, quantity } of recipe.ingredients) {
     const previous = quantities.get(productId) ?? 0;
     quantities.set(productId, previous + ingredientQuantity(quantity, recipe, people));
