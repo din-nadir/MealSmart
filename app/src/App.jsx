@@ -7,11 +7,14 @@ import WeekMenu from './components/WeekMenu.jsx'
 import Pantry from './components/Pantry.jsx'
 import ShoppingList from './components/ShoppingList.jsx'
 import PricePanel from './components/PricePanel.jsx'
+import NutritionPanel from './components/NutritionPanel.jsx'
+import Home from './components/Home.jsx'
 import { modes, validWeekValue } from './lib/settings.js'
 import { recipesById, weekMealTypes } from './lib/menu.js'
 import { loadPantry, loadShopping, reconcileShopping, calculatedShoppingEntries, shoppingQuantities } from './lib/shopping.js'
 import { loadPriceCatalog } from './lib/priceCatalog.js'
 import { products } from './lib/recipes.js'
+import { loadGoals, loadDiary, today, mondayIndex } from './lib/diary.js'
 
 function readSettings(key) {
   try {
@@ -26,6 +29,7 @@ function currentSection() {
   if (hash.endsWith('-recipes') || hash === 'catalog') return 'recipes-panel'
   if (['preferences', 'people', 'budget', 'max-time'].includes(hash)) return 'settings'
   if (['prices', 'price-city', 'price-product', 'price-comparison', 'multi-store-basket'].includes(hash)) return 'price-panel'
+  if (hash.startsWith('nutrition-') || hash.startsWith('diary-')) return 'nutrition'
   return sections.some(({ id }) => id === hash) ? hash : 'home'
 }
 
@@ -64,6 +68,11 @@ export default function App() {
   const [priceCatalog, setPriceCatalog] = useState(() => loadPriceCatalog(readSettings('mealsmart.priceCatalog')))
   const [delivery, setDelivery] = useState(() => readSettings('mealsmart.delivery'))
   const [priceProduct, setPriceProduct] = useState(products[0].id)
+  const [goals, setGoals] = useState(() => loadGoals(readSettings('mealsmart.nutritionGoals')))
+  const [diary, setDiary] = useState(() => loadDiary(readSettings('mealsmart.nutritionDiary')))
+  const [diaryDate, setDiaryDate] = useState(today)
+  const [planView, setPlanView] = useState('week')
+  const [planDay, setPlanDay] = useState(() => mondayIndex(new Date()))
   const quantities = shoppingQuantities(weekMenu, weekSettings)
   const reconciledShopping = reconcileShopping(shopping, quantities, pantry)
   // Expire overrides as soon as their source deficit changes, even on other screens.
@@ -86,17 +95,38 @@ export default function App() {
   }, [preferences, weekSettings, weekMenu, pantry, shopping, priceCatalog, delivery])
 
   useEffect(() => {
-    function navigate() {
+    function navigate(event) {
       setActive(currentSection())
       requestAnimationFrame(() => {
         const target = document.getElementById(window.location.hash.slice(1))
-        if (target && !sections.some(({ id }) => id === target.id)) target.scrollIntoView()
-        else window.scrollTo(0, 0)
+        const nested = target && !sections.some(({ id }) => id === target.id)
+        if (nested) target.scrollIntoView()
+        else if (event) window.scrollTo(0, 0)
+        if (event) {
+          const focusTarget = nested ? target : document.getElementById(currentSection())?.querySelector('h1, h2')
+          if (focusTarget) {
+            if (focusTarget.tabIndex < 0) focusTarget.tabIndex = -1
+            focusTarget.focus({ preventScroll: true })
+          }
+        }
       })
     }
     window.addEventListener('hashchange', navigate)
+    navigate()
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
+
+  function saveNutrition(key, data, setter) {
+    try {
+      localStorage.setItem(key, JSON.stringify(data))
+      setter(data)
+      setStorageError(false)
+      return true
+    } catch {
+      setStorageError(true)
+      return false
+    }
+  }
 
   function checkWeekSettings() {
     const invalid = ['people', 'budget', 'maxTime'].find(name => weekErrors[name])
@@ -119,12 +149,8 @@ export default function App() {
         {active === 'pantry' && <Pantry pantry={pantry} onChange={setPantry} />}
         {active === 'shopping' && <ShoppingList calculated={calculated} shopping={reconciledShopping} onChange={setShopping} hasMenu={Boolean(weekMenu?.some(Boolean))} />}
         {active === 'price-panel' && <PricePanel catalog={priceCatalog} onCatalogChange={setPriceCatalog} delivery={delivery} onDeliveryChange={setDelivery} calculated={calculated} manual={reconciledShopping.manual} budget={weekSettings.budget} selectedProduct={priceProduct} onProductChange={setPriceProduct} />}
-        {['home', 'nutrition'].includes(active) && (
-          <section id={active} className="min-w-0">
-            <h2 className="mb-4 text-display">{sections.find(({ id }) => id === active).label}</h2>
-            <p className="text-on-surface-variant">Этот раздел будет перенесён на следующих этапах.</p>
-          </section>
-        )}
+        {active === 'home' && <Home menu={weekMenu} quantities={quantities} pantry={pantry} purchases={[...calculated, ...reconciledShopping.manual]} settings={weekSettings} />}
+        {active === 'nutrition' && <NutritionPanel menu={weekMenu} goals={goals} onGoalsSave={next => saveNutrition('mealsmart.nutritionGoals', next, setGoals)} entries={diary} onDiarySave={next => saveNutrition('mealsmart.nutritionDiary', next, setDiary)} date={diaryDate} onDateChange={setDiaryDate} view={planView} onViewChange={setPlanView} dayIndex={planDay} onDayChange={setPlanDay} />}
       </main>
     </div>
   )

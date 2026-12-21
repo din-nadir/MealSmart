@@ -166,3 +166,91 @@ export function calculateRecipeNutrition(recipe, servings, catalog = ingredientN
   }
   return metrics;
 }
+
+export function validNutritionValue(value) {
+  return Number.isFinite(value) && value >= 0;
+}
+
+export function nutritionChartWidth(value, maximum) {
+  if (!validNutritionValue(value) || !validNutritionValue(maximum) || maximum === 0) {
+    return 0;
+  }
+  return Math.min(value / maximum, 1) * 100;
+}
+
+export function sumNutrition(meals) {
+  return Object.fromEntries(Object.keys(nutritionMetrics).map((key) => {
+    const metrics = meals.map((meal) => meal?.[key]);
+    const known = metrics.filter((metric) => validNutritionValue(metric?.total));
+    const sum = known.reduce((total, metric) => total + metric.total, 0);
+    const overflow = !Number.isFinite(sum) || metrics.some((metric) => metric?.overflow);
+    return [key, {
+      total: known.length && !overflow ? sum : null,
+      incomplete: overflow || known.length < metrics.length || metrics.some((metric) => metric?.incomplete),
+      demonstration: known.some((metric) => metric.demonstration),
+      overflow,
+    }];
+  }));
+}
+
+export function averageCompleteNutrition(days, key) {
+  const complete = days.map((day) => day?.[key]).filter((metric) =>
+    validNutritionValue(metric?.total) && !metric.incomplete && !metric.overflow);
+  const sum = complete.reduce((total, metric) => total + metric.total, 0);
+  // A mean can fit within the numeric range even when the sum does not.
+  const mean = !complete.length ? null : Number.isFinite(sum) ? sum / complete.length : complete.reduce(
+    (average, { total }, index) => average + (total - average) / (index + 1), 0,
+  );
+  return {
+    value: mean,
+    dayCount: complete.length,
+    demonstration: complete.some((metric) => metric.demonstration),
+  };
+}
+
+export function analyzePlannedNutrition(entries, recipesById, mealsPerDay) {
+  const days = [];
+  for (let start = 0; start < entries.length; start += mealsPerDay) {
+    const meals = entries.slice(start, start + mealsPerDay).map((id) => {
+      const recipe = recipesById.get(id);
+      return recipe ? { recipe, nutrition: calculateRecipeNutrition(recipe, 1) } : null;
+    });
+    const plannedMeals = meals.filter(Boolean);
+    days.push({
+      meals,
+      mealCount: plannedMeals.length,
+      nutrition: sumNutrition(plannedMeals.map((meal) => meal.nutrition)),
+    });
+  }
+
+  const plannedDays = days.filter((day) => day.mealCount > 0);
+  const dailyTotals = plannedDays.map((day) => day.nutrition);
+  const week = sumNutrition(dailyTotals);
+  const averages = Object.fromEntries(Object.keys(nutritionMetrics).map((key) =>
+    [key, averageCompleteNutrition(dailyTotals, key)]));
+  return { days, week, averages, plannedDayCount: plannedDays.length };
+}
+
+export function loggedProductBasis(productId) {
+  const entry = ingredientNutrition[productId];
+  return Object.fromEntries(Object.keys(nutritionMetrics).map((key) => {
+    const value = entry.per100g[key];
+    return [key, {
+      total: value === null ? null : value * entry.basis.gramsPerUnit / 100,
+      incomplete: value === null,
+      demonstration: value !== null && entry.source?.demonstration === true,
+    }];
+  }));
+}
+
+export function scaleLoggedNutrition(basis, quantity) {
+  return Object.fromEntries(Object.entries(basis).map(([key, metric]) => [
+    key, { ...metric, total: metric.total === null ? null : metric.total * quantity },
+  ]));
+}
+
+export function manualLoggedNutrition(values) {
+  return Object.fromEntries(Object.keys(nutritionMetrics).map((key) => [
+    key, { total: values[key], incomplete: values[key] === null, demonstration: false },
+  ]));
+}
