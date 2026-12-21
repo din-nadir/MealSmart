@@ -1,4 +1,4 @@
-"use strict";
+import { products } from './recipes.js'
 
 // Размер упаковки задан в единице соответствующего продукта из recipes.js.
 export const budgetPriceCatalog = {
@@ -41,3 +41,25 @@ export const budgetPriceCatalog = {
     water: { packageSize: 1500, priceKzt: 250 },
   },
 };
+
+export const demoPriceCity = "Астана";
+export const priceStores = [
+  { id: "magnum", name: "Magnum", catalogUrl: "https://magnum.kz/catalog?city=astana", demoFactors: [1, 1, 1] },
+  { id: "small", name: "SMALL", catalogUrl: "https://small.kz/ru/astana", demoFactors: [0.9, 1.05, 1.1] },
+  { id: "anvar", name: "Анвар", catalogUrl: "https://anvar.kz/stock/product/super-tsena/", demoFactors: [1.05, 0.9, 0.95] },
+  { id: "arbuz", name: "Arbuz", catalogUrl: "https://arbuz.kz/catalog/", demoFactors: [1.15, 1.1, 0.9] },
+];
+
+export const demoPriceOffers = products.flatMap((product, index) => {
+  const { packageSize, priceKzt } = budgetPriceCatalog.packages[product.id];
+  return priceStores.map(({ id, demoFactors }) => ({
+    productId: product.id,
+    storeId: id,
+    city: demoPriceCity,
+    unit: product.unit,
+    packageSize,
+    priceKzt: Math.round(priceKzt * demoFactors[index % demoFactors.length]),
+    updatedOn: "",
+    source: "Демонстрационные данные",
+  }));
+});

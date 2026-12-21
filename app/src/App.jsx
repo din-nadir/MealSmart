@@ -6,9 +6,12 @@ import RecipeCatalog from './components/RecipeCatalog.jsx'
 import WeekMenu from './components/WeekMenu.jsx'
 import Pantry from './components/Pantry.jsx'
 import ShoppingList from './components/ShoppingList.jsx'
+import PricePanel from './components/PricePanel.jsx'
 import { modes, validWeekValue } from './lib/settings.js'
 import { recipesById, weekMealTypes } from './lib/menu.js'
 import { loadPantry, loadShopping, reconcileShopping, calculatedShoppingEntries, shoppingQuantities } from './lib/shopping.js'
+import { loadPriceCatalog } from './lib/priceCatalog.js'
+import { products } from './lib/recipes.js'
 
 function readSettings(key) {
   try {
@@ -22,6 +25,7 @@ function currentSection() {
   const hash = window.location.hash.slice(1)
   if (hash.endsWith('-recipes') || hash === 'catalog') return 'recipes-panel'
   if (['preferences', 'people', 'budget', 'max-time'].includes(hash)) return 'settings'
+  if (['prices', 'price-city', 'price-product', 'price-comparison', 'multi-store-basket'].includes(hash)) return 'price-panel'
   return sections.some(({ id }) => id === hash) ? hash : 'home'
 }
 
@@ -57,6 +61,9 @@ export default function App() {
   const [weekErrors, setWeekErrors] = useState({})
   const [pantry, setPantry] = useState(() => loadPantry(readSettings('mealsmart.pantry')))
   const [shopping, setShopping] = useState(() => loadShopping(readSettings('mealsmart.shopping')))
+  const [priceCatalog, setPriceCatalog] = useState(() => loadPriceCatalog(readSettings('mealsmart.priceCatalog')))
+  const [delivery, setDelivery] = useState(() => readSettings('mealsmart.delivery'))
+  const [priceProduct, setPriceProduct] = useState(products[0].id)
   const quantities = shoppingQuantities(weekMenu, weekSettings)
   const reconciledShopping = reconcileShopping(shopping, quantities, pantry)
   // Expire overrides as soon as their source deficit changes, even on other screens.
@@ -70,11 +77,13 @@ export default function App() {
       if (weekMenu !== null) localStorage.setItem('mealsmart.weekMenu', JSON.stringify(weekMenu))
       localStorage.setItem('mealsmart.pantry', JSON.stringify(pantry))
       localStorage.setItem('mealsmart.shopping', JSON.stringify(shopping))
+      localStorage.setItem('mealsmart.priceCatalog', JSON.stringify(priceCatalog))
+      localStorage.setItem('mealsmart.delivery', JSON.stringify(delivery))
       setStorageError(false)
     } catch {
       setStorageError(true)
     }
-  }, [preferences, weekSettings, weekMenu, pantry, shopping])
+  }, [preferences, weekSettings, weekMenu, pantry, shopping, priceCatalog, delivery])
 
   useEffect(() => {
     function navigate() {
@@ -109,7 +118,8 @@ export default function App() {
         {active === 'weekly-menu' && <WeekMenu menu={weekMenu} onMenuChange={setWeekMenu} preferences={preferences} settings={weekSettings} checkSettings={checkWeekSettings} />}
         {active === 'pantry' && <Pantry pantry={pantry} onChange={setPantry} />}
         {active === 'shopping' && <ShoppingList calculated={calculated} shopping={reconciledShopping} onChange={setShopping} hasMenu={Boolean(weekMenu?.some(Boolean))} />}
-        {['home', 'price-panel', 'nutrition'].includes(active) && (
+        {active === 'price-panel' && <PricePanel catalog={priceCatalog} onCatalogChange={setPriceCatalog} delivery={delivery} onDeliveryChange={setDelivery} calculated={calculated} manual={reconciledShopping.manual} budget={weekSettings.budget} selectedProduct={priceProduct} onProductChange={setPriceProduct} />}
+        {['home', 'nutrition'].includes(active) && (
           <section id={active} className="min-w-0">
             <h2 className="mb-4 text-display">{sections.find(({ id }) => id === active).label}</h2>
             <p className="text-on-surface-variant">Этот раздел будет перенесён на следующих этапах.</p>
